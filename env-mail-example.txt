@@ -1,0 +1,16 @@
+# Mail Configuration for Moonchild Laravel
+# Add these to your .env file
+
+MAIL_MAILER=smtp
+MAIL_HOST=smtp.gmail.com
+MAIL_PORT=587
+MAIL_USERNAME=ouano.rjay419@gmail.com
+MAIL_PASSWORD=hdtfukgmboointyc
+MAIL_ENCRYPTION=tls
+MAIL_FROM_ADDRESS=ouano.rjay419@gmail.com
+MAIL_FROM_NAME="Moonchild"
+
+# Optional: For testing purposes
+# MAIL_MAILER=log
+
+

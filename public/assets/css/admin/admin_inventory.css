@@ -1,0 +1,31 @@
+.inventory-table .stock-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.3em 0.6em;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.inventory-table .stock-status .fa-circle {
+    font-size: 0.6rem;
+    margin-right: 6px;
+    animation: none; /* Override any global pulse animation if present */
+}
+
+.inventory-table .stock-status.in-stock {
+    background-color: rgba(40, 167, 69, 0.15);
+    color: #1e7e34;
+}
+
+.inventory-table .stock-status.low-stock {
+    background-color: rgba(255, 193, 7, 0.15);
+    color: #b98900;
+}
+
+.inventory-table .stock-status.out-of-stock {
+    background-color: rgba(220, 53, 69, 0.15);
+    color: #a71d2a;
+} 
