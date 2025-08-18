@@ -2,29 +2,25 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Product;
+use App\Services\ProductService;
 use Illuminate\Http\Request;
 
 class HomeController extends Controller
 {
+    protected $productService;
+
+    public function __construct(ProductService $productService)
+    {
+        $this->productService = $productService;
+    }
+
     /**
      * Display the homepage.
      */
     public function index()
     {
-        $featuredProducts = Product::active()
-            ->orderBy('created_at', 'desc')
-            ->take(8)
-            ->get();
-
-        $categories = [
-            'Earrings' => Product::active()->byCategory('Earrings')->count(),
-            'Bracelets' => Product::active()->byCategory('Bracelets')->count(),
-            'Necklaces' => Product::active()->byCategory('Necklaces')->count(),
-            'Rings' => Product::active()->byCategory('Rings')->count(),
-            'Others' => Product::active()->byCategory('Others')->count(),
-        ];
-
-        return view('home', compact('featuredProducts', 'categories'));
+        $data = $this->productService->getFeaturedProducts();
+        
+        return view('home', $data);
     }
 }

@@ -2,70 +2,36 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\ProductService;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
 class ProductController extends Controller
 {
+    protected $productService;
+
+    public function __construct(ProductService $productService)
+    {
+        $this->productService = $productService;
+    }
+
     /**
      * Display a listing of the resource.
      */
     public function index(Request $request)
     {
-        $query = Product::active();
+        $filters = [
+            'category' => $request->get('category'),
+            'search' => $request->get('search'),
+            'min_price' => $request->get('min_price'),
+            'max_price' => $request->get('max_price'),
+            'sort' => $request->get('sort', 'newest')
+        ];
 
-        // Category filter
-        if ($request->has('category') && $request->category !== 'all') {
-            $query->byCategory($request->category);
-        }
-
-        // Search filter
-        if ($request->has('search') && !empty($request->search)) {
-            $query->where(function($q) use ($request) {
-                $q->where('name', 'like', '%' . $request->search . '%')
-                  ->orWhere('description', 'like', '%' . $request->search . '%');
-            });
-        }
-
-        // Price range filter
-        if ($request->has('min_price') && !empty($request->min_price)) {
-            $query->where('price', '>=', $request->min_price);
-        }
+        $data = $this->productService->getFilteredProducts($filters, 12);
         
-        if ($request->has('max_price') && !empty($request->max_price)) {
-            $query->where('price', '<=', $request->max_price);
-        }
-
-        // Sort options
-        if ($request->has('sort')) {
-            switch ($request->sort) {
-                case 'newest':
-                    $query->orderBy('created_at', 'desc');
-                    break;
-                case 'price_low':
-                    $query->orderBy('price', 'asc');
-                    break;
-                case 'price_high':
-                    $query->orderBy('price', 'desc');
-                    break;
-                default:
-                    $query->orderBy('created_at', 'desc');
-                    break;
-            }
-        } else {
-            $query->orderBy('created_at', 'desc');
-        }
-
-        $products = $query->paginate(12);
-
-        $categories = Product::active()
-            ->distinct()
-            ->pluck('category')
-            ->filter()
-            ->values();
-
-        return view('products.index', compact('products', 'categories'));
+        return view('products.index', $data);
     }
 
     /**
@@ -81,39 +47,30 @@ class ProductController extends Controller
      */
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'category' => 'required|string|max:100',
-            'price' => 'required|numeric|min:0',
-            'stock' => 'required|integer|min:0',
-            'description' => 'nullable|string',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
-            'status' => 'required|in:active,inactive',
-        ]);
-
-        if ($request->hasFile('image')) {
-            $path = $request->file('image')->store('products', 'public');
-            $validated['image_path'] = $path;
+        $result = $this->productService->createProduct($request->all(), $request);
+        
+        if ($result['success']) {
+            return redirect()->route('products.index')
+                ->with('success', $result['message']);
         }
-
-        Product::create($validated);
-
-        return redirect()->route('products.index')
-            ->with('success', 'Product created successfully.');
+        
+        return redirect()->back()
+            ->withErrors($result['errors'] ?? ['error' => $result['message']])
+            ->withInput();
     }
 
     /**
      * Display the specified resource.
      */
-    public function show(Product $product)
+    public function show($id)
     {
-        $relatedProducts = Product::active()
-            ->where('category', $product->category)
-            ->where('id', '!=', $product->id)
-            ->take(4)
-            ->get();
-
-        return view('products.show', compact('product', 'relatedProducts'));
+        $product = $this->productService->findProductById($id);
+        
+        if (!$product) {
+            abort(404, 'Product not found');
+        }
+        
+        return view('products.show', compact('product'));
     }
 
     /**
@@ -129,30 +86,16 @@ class ProductController extends Controller
      */
     public function update(Request $request, Product $product)
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'category' => 'required|string|max:100',
-            'price' => 'required|numeric|min:0',
-            'stock' => 'required|integer|min:0',
-            'description' => 'nullable|string',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
-            'status' => 'required|in:active,inactive',
-        ]);
-
-        if ($request->hasFile('image')) {
-            // Delete old image
-            if ($product->image_path) {
-                Storage::disk('public')->delete($product->image_path);
-            }
-            
-            $path = $request->file('image')->store('products', 'public');
-            $validated['image_path'] = $path;
+        $result = $this->productService->updateProduct($product, $request->all(), $request);
+        
+        if ($result['success']) {
+            return redirect()->route('products.index')
+                ->with('success', $result['message']);
         }
-
-        $product->update($validated);
-
-        return redirect()->route('products.index')
-            ->with('success', 'Product updated successfully.');
+        
+        return redirect()->back()
+            ->withErrors($result['errors'] ?? ['error' => $result['message']])
+            ->withInput();
     }
 
     /**
@@ -160,13 +103,14 @@ class ProductController extends Controller
      */
     public function destroy(Product $product)
     {
-        if ($product->image_path) {
-            Storage::disk('public')->delete($product->image_path);
+        $result = $this->productService->deleteProduct($product);
+        
+        if ($result['success']) {
+            return redirect()->route('products.index')
+                ->with('success', $result['message']);
         }
-
-        $product->delete();
-
-        return redirect()->route('products.index')
-            ->with('success', 'Product deleted successfully.');
+        
+        return redirect()->back()
+            ->with('error', $result['message']);
     }
 }

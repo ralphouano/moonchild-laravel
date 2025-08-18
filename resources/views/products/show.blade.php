@@ -686,7 +686,7 @@ body .swal2-popup {
                                     <button onclick="updateQuantity(-1)" id="decrease-btn" class="qty-btn">
                                         <i class="fas fa-minus"></i>
                                     </button>
-                                    <input type="number" id="quantity-input" value="1" min="1" max="{{ $product->stock }}" class="quantity-input">
+                                    <input type="number" id="quantity-input" value="1" min="1" max="{{ $product->available_stock }}" class="quantity-input">
                                     <button onclick="updateQuantity(1)" id="increase-btn" class="qty-btn">
                                         <i class="fas fa-plus"></i>
                                     </button>

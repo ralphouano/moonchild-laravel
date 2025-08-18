@@ -1,0 +1,114 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Theme variables (stick to app palette) */
+:root {
+    --primary-color: #f4005e;
+    --primary-light: #beb3d5;
+    --primary-dark: #b70d76;
+    --secondary-color: #f9c900;
+    --purple-light: #684d9a;
+    --purple-dark: #1e2144;
+    --navy: #282a5b;
+    --gray-light: #f0f0f0;
+    --white: #ffffff;
+    --text-color: var(--navy);
+    --text-light: var(--purple-light);
+    --background-light: var(--gray-light);
+    --shadow-sm: 0 1px 3px rgba(30, 33, 68, 0.05);
+    --shadow-md: 0 4px 6px -1px rgba(30, 33, 68, 0.08);
+    --shadow-lg: 0 10px 15px -3px rgba(30, 33, 68, 0.1);
+    --transition: all 0.3s ease;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #dc3545;
+
+    /* Derived */
+    --sidebar-bg-start: var(--purple-dark);
+    --sidebar-bg-end: var(--navy);
+    --sidebar-border: rgba(255, 255, 255, 0.08);
+}
+
+/* Basic Admin Styles */
+.admin-sidebar {
+    width: 280px;
+    background: linear-gradient(180deg, var(--sidebar-bg-start), var(--sidebar-bg-end));
+    color: #fff;
+    padding: 1.25rem 0;
+    position: fixed;
+    height: 100vh;
+    overflow-y: auto;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid var(--sidebar-border);
+}
+
+/* Sidebar link states (works alongside Tailwind utility classes used in the Blade) */
+.admin-sidebar .nav-link {
+    display: flex;
+    align-items: center;
+    padding: 0.625rem 0.75rem;
+    border-radius: 0.5rem;
+    color: rgba(255,255,255,0.9);
+    text-decoration: none;
+    transition: background-color 160ms ease, color 160ms ease;
+}
+
+.admin-sidebar .nav-link:hover {
+    background: rgba(255,255,255,0.08);
+}
+
+.admin-sidebar .nav-link.active {
+    background: rgba(244, 0, 94, 0.18); /* primary tint */
+    color: #fff;
+    box-shadow: inset 2px 0 0 0 var(--primary-color);
+}
+
+.admin-main {
+    flex: 1;
+    margin-left: 280px;
+    padding: 1.5rem;
+    background: #f7f7fb;
+}
+
+/* Topbar refinements */
+.admin-topbar {
+    position: sticky;
+    top: 0;
+    background: #fff;
+    border-bottom: 1px solid #e5e7eb;
+    z-index: 50;
+}
+
+/* Reusable UI atoms using Tailwind via @apply */
+@layer components {
+  .btn { @apply inline-flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition; box-shadow: var(--shadow-sm); }
+  .btn:hover { box-shadow: var(--shadow-md); }
+  .btn-primary { @apply text-white; background: var(--primary-color); }
+  .btn-primary:hover { filter: brightness(0.95); }
+  .btn-secondary { @apply text-gray-800; background: var(--secondary-color); }
+  .btn-outline { @apply bg-white text-gray-700 border border-gray-300; }
+  .btn-success { @apply text-white; background: var(--success); }
+  .btn-danger { @apply text-white; background: var(--danger); }
+  .btn-warning { @apply text-white; background: var(--warning); }
+  .btn-info { @apply text-white; background: var(--purple-light); }
+  .btn-sm { @apply px-3 py-1.5 text-sm rounded-md; }
+
+  .badge { @apply inline-flex items-center px-2 py-1 rounded-full text-xs font-semibold; }
+  .badge-success { @apply text-white; background: var(--success); }
+  .badge-warning { @apply text-white; background: var(--warning); }
+  .badge-danger { @apply text-white; background: var(--danger); }
+  .badge-info { @apply text-white; background: var(--purple-light); }
+
+  .admin-card { @apply bg-white rounded-xl border border-gray-200; box-shadow: var(--shadow-sm); }
+  .admin-card-header { @apply px-6 py-4 border-b border-gray-200 flex items-center justify-between; }
+  .admin-card-body { @apply p-6; }
+}
+
+/* Typography tweaks for headings */
+@layer base {
+  h1, h2, h3, h4 { color: var(--text-color); }
+  .text-muted { color: var(--text-light); }
+}

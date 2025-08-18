@@ -27,7 +27,7 @@ class ProductStoreRequest extends FormRequest
             'price' => 'required|numeric|min:0|max:999999.99',
             'stock' => 'required|integer|min:0|max:999999',
             'description' => 'required|string|max:2000',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048|dimensions:max_width=2048,max_height=2048'
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048'
         ];
     }
 

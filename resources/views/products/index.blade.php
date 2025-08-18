@@ -844,7 +844,7 @@ body .swal2-popup {
                                         <div class="product-price">{{ $product->formatted_price }}</div>
                                         
                                         @auth
-                                            @if($product->isInStock())
+                                            @if($product->hasAvailableStock())
                                                 <form class="add-to-cart-form" data-product-id="{{ $product->id }}">
                                                     @csrf
                                                     <input type="hidden" name="product_id" value="{{ $product->id }}">
@@ -855,7 +855,7 @@ body .swal2-popup {
                                                 </form>
                                             @else
                                                 <button class="btn-add-to-cart" disabled>
-                                                    Out of Stock
+                                                    {{ $product->stock > 0 ? 'Stock Reserved' : 'Out of Stock' }}
                                                 </button>
                                             @endif
                                         @else

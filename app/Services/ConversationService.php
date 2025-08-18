@@ -19,7 +19,7 @@ class ConversationService
         $filter = $filters['filter'] ?? 'all';
         $search = $filters['search'] ?? '';
         
-        // Simplified approach - get unique user IDs first, then fetch details
+        // Get unique user IDs with conversation data
         $userIds = Message::where(function($query) use ($adminId) {
             $query->where('sender_id', $adminId)
                   ->orWhere('receiver_id', $adminId);
@@ -30,9 +30,18 @@ class ConversationService
             return $id != $adminId;
         });
         
+        // Eager load users to prevent N+1
+        $users = User::whereIn('id', $userIds)
+            ->select('id', 'first_name', 'last_name', 'email')
+            ->get()
+            ->keyBy('id');
+        
         $conversations = [];
         
         foreach ($userIds as $userId) {
+            $user = $users->get($userId);
+            if (!$user) continue;
+            
             // Get last message in conversation
             $lastMessage = Message::where(function($query) use ($adminId, $userId) {
                 $query->where('sender_id', $adminId)->where('receiver_id', $userId)
@@ -45,10 +54,7 @@ class ConversationService
                                  ->where('is_read', 0)
                                  ->count();
             
-            // Get user details
-            $user = User::find($userId);
-            
-            if ($user && $lastMessage) {
+            if ($lastMessage) {
                 // Apply filters
                 if ($filter === 'unread' && $unreadCount == 0) continue;
                 if ($filter === 'read' && $unreadCount > 0) continue;

@@ -21,16 +21,34 @@ class AdminMiddleware
             if ($request->expectsJson()) {
                 return response()->json(['message' => 'Unauthenticated'], 401);
             }
-            return redirect()->route('login');
+            return redirect()->route('admin.login');
         }
         
         // Check if user is admin
         if (Auth::user()->role !== 'admin') {
+            // Log unauthorized access attempt
+            \Log::warning('Unauthorized admin access attempt', [
+                'user_id' => Auth::id(),
+                'user_email' => Auth::user()->email,
+                'user_role' => Auth::user()->role,
+                'ip' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+                'requested_url' => $request->fullUrl()
+            ]);
+            
             if ($request->expectsJson()) {
                 return response()->json(['message' => 'Access denied. Admin privileges required.'], 403);
             }
-            return redirect()->route('home')->with('error', 'Access denied. Admin privileges required.');
+            return redirect()->route('admin.login')->with('error', 'Access denied. Admin privileges required.');
         }
+        
+        // Log successful admin access
+        \Log::info('Admin access granted', [
+            'admin_id' => Auth::id(),
+            'admin_email' => Auth::user()->email,
+            'ip' => $request->ip(),
+            'requested_url' => $request->fullUrl()
+        ]);
         
         return $next($request);
     }

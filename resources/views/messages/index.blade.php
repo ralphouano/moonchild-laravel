@@ -223,7 +223,7 @@
         
         <form id="messageForm" class="message-input-container">
             <div class="file-input-container">
-                <input type="file" id="fileInput" class="file-input" accept="image/*,video/*">
+                <input type="file" id="fileInput" class="file-input" accept=".pdf,.doc,.docx,.txt,.jpg,.jpeg,.png,.gif,.webp">
                 <label for="fileInput" class="file-input-label">
                     <i class="fas fa-paperclip"></i>
                 </label>
@@ -282,6 +282,21 @@ document.addEventListener('DOMContentLoaded', function() {
     document.getElementById('fileInput').addEventListener('change', function(e) {
         const file = e.target.files[0];
         if (file) {
+            // Check file size (5MB limit)
+            if (file.size > 5 * 1024 * 1024) {
+                showToast('File size must be less than 5MB', 'error');
+                e.target.value = '';
+                return;
+            }
+            
+            // Check file type
+            const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'text/plain'];
+            if (!allowedTypes.includes(file.type)) {
+                showToast('Invalid file type. Only PDF, Word documents, text files, and images are allowed.', 'error');
+                e.target.value = '';
+                return;
+            }
+            
             selectedFile = file;
             showAttachmentPreview(file);
         }

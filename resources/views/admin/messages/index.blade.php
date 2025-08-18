@@ -3,518 +3,127 @@
 @section('title', 'Messages - Moonchild Admin')
 
 @section('styles')
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <style>
-.admin-container {
-    display: flex;
-    min-height: 100vh;
-    background: #f8f9fa;
-}
-
-.admin-sidebar {
-    width: 280px;
-    background: linear-gradient(135deg, #4b0082, #6a0dad);
-    color: white;
-    padding: 2rem 0;
-    position: fixed;
-    height: 100vh;
-    overflow-y: auto;
-    z-index: 1000;
-}
-
-.admin-main {
-    flex: 1;
-    margin-left: 280px;
-    padding: 2rem;
-}
-
-.admin-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 2rem;
-    padding: 1.5rem;
-    background: white;
-    border-radius: 15px;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-}
-
-.header-welcome h1 {
-    font-size: 2rem;
-    font-weight: 600;
-    color: #4b0082;
-    margin-bottom: 0.5rem;
-}
-
-.header-welcome p {
-    color: #666;
-    margin: 0;
-}
-
-.messages-container {
-    display: flex;
-    height: calc(100vh - 200px);
-    background: white;
-    border-radius: 15px;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-    overflow: hidden;
-}
-
-.conversations-panel {
-    width: 350px;
-    border-right: 1px solid #eee;
-    display: flex;
-    flex-direction: column;
-}
-
-.conversations-header {
-    padding: 1.5rem;
-    border-bottom: 1px solid #eee;
-    background: #f8f9fa;
-}
-
-.conversations-header h3 {
-    margin: 0;
-    color: #4b0082;
-    font-weight: 600;
-}
-
-.conversations-search {
-    margin-top: 1rem;
-    position: relative;
-}
-
-.conversations-search input {
-    width: 100%;
-    padding: 0.75rem 1rem 0.75rem 2.5rem;
-    border: 1px solid #ddd;
-    border-radius: 8px;
-    font-size: 0.9rem;
-}
-
-.conversations-search i {
-    position: absolute;
-    left: 1rem;
-    top: 50%;
-    transform: translateY(-50%);
-    color: #666;
-}
-
-.conversations-filter {
-    margin-top: 1rem;
-}
-
-.conversations-filter select {
-    width: 100%;
-    padding: 0.75rem;
-    border: 1px solid #ddd;
-    border-radius: 8px;
-    font-size: 0.9rem;
-}
-
-.conversations-list {
-    flex: 1;
-    overflow-y: auto;
-    padding: 0;
-    margin: 0;
-    list-style: none;
-}
-
-.conversation-item {
-    padding: 1rem 1.5rem;
-    border-bottom: 1px solid #eee;
-    cursor: pointer;
-    transition: all 0.3s ease;
-}
-
-.conversation-item:hover {
-    background: #f8f9fa;
-}
-
-.conversation-item.active {
-    background: #e3f2fd;
-    border-left: 4px solid #f4005e;
-}
-
-.conversation-item.unread {
-    background: #fff3cd;
-}
-
-.conversation-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    margin-bottom: 0.5rem;
-}
-
-.conversation-name {
-    font-weight: 600;
-    color: #333;
-    margin: 0;
-}
-
-.conversation-time {
-    font-size: 0.8rem;
-    color: #666;
-}
-
-.conversation-preview {
-    font-size: 0.9rem;
-    color: #666;
-    margin: 0;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.conversation-badge {
-    background: #f4005e;
-    color: white;
-    border-radius: 50%;
-    width: 20px;
-    height: 20px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.7rem;
-    font-weight: 600;
-    margin-left: 0.5rem;
-}
-
-.chat-panel {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-}
-
-.chat-header {
-    padding: 1.5rem;
-    border-bottom: 1px solid #eee;
-    background: #f8f9fa;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-.chat-user-info h4 {
-    margin: 0;
-    color: #4b0082;
-    font-weight: 600;
-}
-
-.chat-user-info p {
-    margin: 0;
-    color: #666;
-    font-size: 0.9rem;
-}
-
-.chat-actions {
-    display: flex;
-    gap: 0.5rem;
-}
-
-.chat-messages {
-    flex: 1;
-    overflow-y: auto;
-    padding: 1.5rem;
-    background: #f8f9fa;
-}
-
-.message {
-    margin-bottom: 1rem;
-    display: flex;
-    flex-direction: column;
-}
-
-.message.sent {
-    align-items: flex-end;
-}
-
-.message.received {
-    align-items: flex-start;
-}
-
-.message-content {
-    max-width: 70%;
-    padding: 1rem;
-    border-radius: 15px;
-    position: relative;
-}
-
-.message.sent .message-content {
-    background: #f4005e;
-    color: white;
-    border-bottom-right-radius: 5px;
-}
-
-.message.received .message-content {
-    background: white;
-    color: #333;
-    border: 1px solid #eee;
-    border-bottom-left-radius: 5px;
-}
-
-.message-time {
-    font-size: 0.8rem;
-    color: #666;
-    margin-top: 0.25rem;
-}
-
-.message.sent .message-time {
-    text-align: right;
-}
-
-.message.received .message-time {
-    text-align: left;
-}
-
-.chat-input {
-    padding: 1.5rem;
-    border-top: 1px solid #eee;
-    background: white;
-}
-
-.chat-input-form {
-    display: flex;
-    gap: 1rem;
-    align-items: flex-end;
-}
-
-.chat-input textarea {
-    flex: 1;
-    padding: 0.75rem;
-    border: 1px solid #ddd;
-    border-radius: 8px;
-    resize: none;
-    font-family: inherit;
-    font-size: 0.9rem;
-}
-
-.chat-input textarea:focus {
-    outline: none;
-    border-color: #f4005e;
-}
-
-.chat-input-actions {
-    display: flex;
-    gap: 0.5rem;
-}
-
-.btn-send {
-    background: #f4005e;
-    color: white;
-    border: none;
-    padding: 0.75rem 1.5rem;
-    border-radius: 8px;
-    font-weight: 600;
-    transition: all 0.3s ease;
-}
-
-.btn-send:hover {
-    background: #d1004e;
-    transform: translateY(-1px);
-}
-
-.btn-attach {
-    background: #6c757d;
-    color: white;
-    border: none;
-    padding: 0.75rem;
-    border-radius: 8px;
-    transition: all 0.3s ease;
-}
-
-.btn-attach:hover {
-    background: #5a6268;
-}
-
-.empty-state {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    height: 100%;
-    color: #666;
-}
-
-.empty-state i {
-    font-size: 4rem;
-    margin-bottom: 1rem;
-    opacity: 0.5;
-}
-
-.empty-state h4 {
-    margin-bottom: 0.5rem;
-}
-
-.empty-state p {
-    margin: 0;
-    text-align: center;
-}
-
-@media (max-width: 768px) {
-    .admin-sidebar {
-        transform: translateX(-100%);
-        transition: transform 0.3s ease;
-    }
-    
-    .admin-sidebar.active {
-        transform: translateX(0);
-    }
-    
-    .admin-main {
-        margin-left: 0;
-    }
-    
-    .messages-container {
-        flex-direction: column;
-        height: calc(100vh - 150px);
-    }
-    
-    .conversations-panel {
-        width: 100%;
-        height: 200px;
-        border-right: none;
-        border-bottom: 1px solid #eee;
-    }
-    
-    .chat-panel {
-        flex: 1;
-    }
-}
-
-/* Ensure SweetAlert appears above everything */
-.swal-container-high-z {
-    z-index: 99999 !important;
-}
+/* Messages-specific light helpers to align with app palette */
+.bubble-sent { background: var(--primary-color); color: #fff; }
+.bubble-received { background: #f3f4f6; color: #111827; }
 </style>
 @endsection
 
 @section('content')
-<div class="admin-container">
-    <!-- Sidebar -->
-    @include('admin.partials.sidebar')
-
-    <!-- Main Content -->
-    <main class="admin-main">
-        <header class="admin-header">
-            <div class="header-welcome">
-                <h1>Messages</h1>
-                <p class="text-muted">Manage customer conversations</p>
-
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div class="admin-card mb-6">
+            <div class="admin-card-header">
+                <div>
+                    <h1 class="text-2xl font-semibold">Messages</h1>
+                    <p class="text-muted">Manage customer conversations</p>
+                </div>
+                <div>
+                    <button id="openNewMessage" class="btn btn-primary btn-sm">
+                        <i class="fas fa-plus"></i> New Message
+                    </button>
+                </div>
             </div>
-            <div class="header-actions">
-                <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#newMessageModal">
-                    <i class="fas fa-plus"></i> New Message
-                </button>
-            </div>
-        </header>
+        </div>
 
-        <div class="messages-container">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <!-- Conversations Panel -->
-            <div class="conversations-panel">
-                <div class="conversations-header">
-                    <h3>Conversations</h3>
-                    <div class="conversations-search">
-                        <i class="fas fa-search"></i>
-                        <input type="text" placeholder="Search conversations..." id="searchConversations">
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+                <div class="px-5 py-4 border-b border-gray-200">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-lg font-semibold text-gray-900">Conversations</h3>
                     </div>
-                    <div class="conversations-filter">
-                        <select id="filterConversations">
+                    <div class="relative mt-3">
+                        <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                        <input id="searchConversations" type="text" placeholder="Search conversations..." class="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                    </div>
+                    <div class="mt-3">
+                        <select id="filterConversations" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
                             <option value="all">All Conversations</option>
                             <option value="unread">Unread</option>
                             <option value="read">Read</option>
                         </select>
                     </div>
                 </div>
-                <ul class="conversations-list" id="conversationsList">
-                    <!-- Conversations will be loaded here -->
+                <ul id="conversationsList" class="h-[75vh] overflow-y-auto">
+                    <!-- Conversations loaded dynamically -->
                 </ul>
             </div>
 
             <!-- Chat Panel -->
-            <div class="chat-panel">
-                <div class="chat-header" id="chatHeader" style="display: none;">
-                    <div class="chat-user-info">
-                        <h4 id="chatUserName">Select a conversation</h4>
-                        <p id="chatUserEmail"></p>
+            <div class="lg:col-span-2 bg-white rounded-xl shadow-sm border border-gray-200 flex flex-col h-[75vh]">
+                <div id="chatHeader" class="hidden px-5 py-4 border-b border-gray-200 flex items-center justify-between">
+                    <div>
+                        <h4 id="chatUserName" class="text-lg font-semibold text-gray-900">Select a conversation</h4>
+                        <p id="chatUserEmail" class="text-sm text-gray-500"></p>
                     </div>
-                    <div class="chat-actions">
-                        <button class="btn btn-sm btn-outline-secondary" id="refreshChat">
+                    <div>
+                        <button id="refreshChat" class="inline-flex items-center px-3 py-1.5 text-sm border border-gray-300 rounded-md text-gray-700 bg-white hover:bg-gray-50">
                             <i class="fas fa-sync-alt"></i>
                         </button>
                     </div>
                 </div>
-                
-                <div class="chat-messages" id="chatMessages">
-                    <div class="empty-state">
-                        <i class="fas fa-comments"></i>
-                        <h4>No Conversation Selected</h4>
+
+                <div id="chatMessages" class="flex-1 overflow-y-auto px-5 py-4 bg-gray-50">
+                    <div class="text-center text-gray-500 mt-16">
+                        <i class="fas fa-comments text-4xl mb-3 opacity-50"></i>
+                        <h4 class="text-lg font-medium">No Conversation Selected</h4>
                         <p>Choose a conversation from the list to start messaging</p>
                     </div>
                 </div>
-                
-                <div class="chat-input" id="chatInput" style="display: none;">
-                    <form id="messageForm" enctype="multipart/form-data">
-                        <div class="chat-input-form">
-                            <textarea id="messageText" placeholder="Type your message..." rows="3"></textarea>
-                            <div class="chat-input-actions">
-                                <button type="button" class="btn btn-attach" id="attachFile">
-                                    <i class="fas fa-paperclip"></i>
-                                </button>
-                                <button type="submit" class="btn btn-send">
-                                    <i class="fas fa-paper-plane"></i> Send
-                                </button>
-                            </div>
-                        </div>
-                        <input type="file" id="fileInput" style="display: none;" accept=".pdf,.doc,.docx,.txt,.jpg,.jpeg,.png,.gif">
+
+                <div id="chatInput" class="hidden border-t border-gray-200 bg-white">
+                    <form id="messageForm" enctype="multipart/form-data" class="px-5 py-4 flex items-end gap-3">
+                        <textarea id="messageText" rows="2" placeholder="Type your message..." class="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"></textarea>
+                        <button type="button" id="attachFile" class="inline-flex items-center px-3 py-2 border border-gray-300 rounded-md text-gray-700 bg-white hover:bg-gray-50">
+                            <i class="fas fa-paperclip"></i>
+                        </button>
+                        <button type="submit" class="inline-flex items-center px-4 py-2 rounded-md bg-indigo-600 text-white text-sm hover:bg-indigo-700">
+                            <i class="fas fa-paper-plane mr-2"></i> Send
+                        </button>
+                        <input type="file" id="fileInput" class="hidden" accept=".pdf,.doc,.docx,.txt,.jpg,.jpeg,.png,.gif">
                     </form>
                 </div>
             </div>
         </div>
-    </main>
 </div>
 
-<!-- New Message Modal -->
-<div class="modal fade" id="newMessageModal" tabindex="-1">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">New Message</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body">
-                <form id="newMessageForm">
-                    <div class="mb-3">
-                        <label for="recipientSelect" class="form-label">Select Recipient</label>
-                        <select class="form-select" id="recipientSelect" required>
-                            <option value="">Choose a customer...</option>
-                        </select>
-                    </div>
-                    <div class="mb-3">
-                        <label for="newMessageText" class="form-label">Message</label>
-                        <textarea class="form-control" id="newMessageText" rows="4" placeholder="Type your message..." required></textarea>
-                    </div>
-                    <div class="mb-3">
-                        <label for="newMessageFile" class="form-label">Attachment (optional)</label>
-                        <input type="file" class="form-control" id="newMessageFile" accept=".pdf,.doc,.docx,.txt,.jpg,.jpeg,.png,.gif">
-                    </div>
-                </form>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                <button type="submit" form="newMessageForm" class="btn btn-primary">Send Message</button>
-            </div>
+<!-- New Message Modal (Tailwind) -->
+<div id="newMessageModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full hidden z-50">
+    <div class="relative top-20 mx-auto p-5 border w-11/12 md:w-1/2 shadow-lg rounded-md bg-white">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-lg font-medium text-gray-900">New Message</h3>
+            <button type="button" class="text-gray-400 hover:text-gray-600" onclick="closeModal('newMessageModal')">
+                <i class="fas fa-times text-xl"></i>
+            </button>
         </div>
+        <form id="newMessageForm">
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-2">Select Recipient</label>
+                <select class="w-full px-3 py-2 border border-gray-300 rounded-md" id="recipientSelect" required>
+                    <option value="">Choose a customer...</option>
+                </select>
+            </div>
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-2">Message</label>
+                <textarea class="w-full px-3 py-2 border border-gray-300 rounded-md" id="newMessageText" rows="4" placeholder="Type your message..." required></textarea>
+            </div>
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-2">Attachment (optional)</label>
+                <input type="file" class="w-full px-3 py-2 border border-gray-300 rounded-md" id="newMessageFile" accept=".pdf,.doc,.docx,.txt,.jpg,.jpeg,.png,.gif">
+            </div>
+            <div class="flex justify-end space-x-3">
+                <button type="button" class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-200 border border-gray-300 rounded-md hover:bg-gray-300" onclick="closeModal('newMessageModal')">Cancel</button>
+                <button type="submit" form="newMessageForm" class="px-4 py-2 text-sm font-medium text-white bg-purple-600 rounded-md hover:bg-purple-700">Send Message</button>
+            </div>
+        </form>
     </div>
 </div>
 @endsection
 
 @section('scripts')
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <!-- Fallback CDN for SweetAlert -->
 <script>
@@ -559,6 +168,8 @@ let conversations = [];
 document.addEventListener('DOMContentLoaded', function() {
     loadConversations();
     loadUsers();
+    const openBtn = document.getElementById('openNewMessage');
+    if (openBtn) openBtn.addEventListener('click', () => showModal('newMessageModal'));
 });
 
 // Load conversations
@@ -593,41 +204,30 @@ function loadConversations() {
 function displayConversations(conversations) {
     const conversationsList = document.getElementById('conversationsList');
     conversationsList.innerHTML = '';
-    
     if (conversations.length === 0) {
         conversationsList.innerHTML = `
-            <li class="conversation-item">
-                <div class="text-center py-4">
-                    <i class="fas fa-comments fa-2x text-muted"></i>
-                    <p class="mt-2 mb-0 text-muted">No conversations yet</p>
-                </div>
+            <li class="px-4 py-6 text-center text-gray-500">
+                <i class="fas fa-comments text-2xl mb-2 opacity-50"></i>
+                <div>No conversations yet</div>
             </li>
         `;
         return;
     }
-    
     conversations.forEach(conv => {
         const li = document.createElement('li');
-        li.className = `conversation-item ${conv.unread_count > 0 ? 'unread' : ''}`;
+        li.className = `group cursor-pointer px-4 py-3 flex items-start gap-3 hover:bg-gray-50 border-b border-gray-100`;
         li.dataset.userId = conv.sender_id;
-        
-        const time = new Date(conv.last_message_time).toLocaleString('en-US', {
-            hour: '2-digit',
-            minute: '2-digit',
-            month: 'short',
-            day: 'numeric',
-            hour12: true
-        });
-        
+        const time = new Date(conv.last_message_time).toLocaleString('en-US', { hour: '2-digit', minute: '2-digit', month: 'short', day: 'numeric', hour12: true });
         li.innerHTML = `
-            <div class="conversation-header">
-                <h5 class="conversation-name">${conv.sender_name}</h5>
-                <span class="conversation-time">${time}</span>
+            <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between">
+                    <span class="font-medium text-gray-900 truncate">${conv.sender_name}</span>
+                    <span class="text-xs text-gray-400 ml-3 whitespace-nowrap">${time}</span>
+                </div>
+                <p class="text-sm text-gray-500 mt-0.5 line-clamp-1">${conv.last_message || ''}</p>
             </div>
-            <p class="conversation-preview">${conv.last_message}</p>
-            ${conv.unread_count > 0 ? `<span class="conversation-badge">${conv.unread_count}</span>` : ''}
+            ${conv.unread_count > 0 ? `<span class="ml-2 inline-flex items-center justify-center min-w-[1.5rem] h-6 px-2 text-xs font-semibold rounded-full bg-indigo-100 text-indigo-700">${conv.unread_count}</span>` : ''}
         `;
-        
         li.addEventListener('click', () => selectConversation(conv.sender_id));
         conversationsList.appendChild(li);
     });
@@ -637,11 +237,16 @@ function displayConversations(conversations) {
 function selectConversation(userId) {
     currentConversation = userId;
     
-    // Update active state
-    document.querySelectorAll('.conversation-item').forEach(item => {
-        item.classList.remove('active');
+    // Update active state styles
+    document.querySelectorAll('#conversationsList > li').forEach(item => {
+        item.classList.remove('bg-indigo-50');
+        item.classList.remove('border-l-4');
+        item.classList.remove('border-indigo-600');
     });
-    document.querySelector(`[data-user-id="${userId}"]`).classList.add('active');
+    const active = document.querySelector(`[data-user-id="${userId}"]`);
+    if (active) {
+        active.classList.add('bg-indigo-50', 'border-l-4', 'border-indigo-600');
+    }
     
     // Load conversation
     loadConversation(userId);
@@ -679,83 +284,51 @@ function displayChat(user, messages) {
     
     // Display messages
     chatMessages.innerHTML = '';
-    
     if (messages.length === 0) {
         chatMessages.innerHTML = `
-            <div class="empty-state">
-                <i class="fas fa-comment"></i>
-                <h4>No Messages Yet</h4>
-                <p>Start the conversation by sending a message</p>
+            <div class="text-center text-gray-500 mt-16">
+                <i class="fas fa-comment text-3xl mb-2 opacity-50"></i>
+                <div>No Messages Yet</div>
+                <p class="text-sm">Start the conversation by sending a message</p>
             </div>
         `;
     } else {
         messages.forEach(message => {
-            const messageDiv = document.createElement('div');
-            messageDiv.className = `message ${message.sender_id == {{ auth()->id() }} ? 'sent' : 'received'}`;
-            
-            const time = new Date(message.created_at).toLocaleString('en-US', {
-                hour: '2-digit',
-                minute: '2-digit',
-                month: 'short',
-                day: 'numeric'
-            });
-            
+            const isSent = message.sender_id == {{ auth()->id() }};
+            const wrapper = document.createElement('div');
+            wrapper.className = `flex ${isSent ? 'justify-end' : 'justify-start'} mb-3`;
+            const time = new Date(message.created_at).toLocaleString('en-US', { hour: '2-digit', minute: '2-digit', month: 'short', day: 'numeric' });
             let attachmentHtml = '';
             if (message.attachment_url) {
-                // Get original filename from message data or extract from URL
                 const originalFileName = message.original_filename || message.attachment_url.split('/').pop();
                 const fileExtension = originalFileName.split('.').pop().toLowerCase();
-                const isImage = ['jpg', 'jpeg', 'png', 'gif'].includes(fileExtension);
-                
-                console.log('Processing attachment:', {
-                    url: message.attachment_url,
-                    originalFileName: originalFileName,
-                    fileExtension: fileExtension,
-                    isImage: isImage
-                });
-                
+                const isImage = ['jpg','jpeg','png','gif','webp'].includes(fileExtension);
                 if (isImage) {
                     attachmentHtml = `
-                        <div class="message-attachment" style="margin-top: 0.5rem;">
-                            <div style="max-width: 250px; border: 1px solid #ddd; border-radius: 8px; overflow: hidden; background: #f8f9fa;">
-                                <img src="${message.attachment_url}" alt="${originalFileName}" 
-                                     style="width: 100%; height: auto; display: block; cursor: pointer; border-radius: 8px;"
-                                     onclick="window.open('${message.attachment_url}', '_blank')"
-                                     onerror="console.error('Failed to load image:', '${message.attachment_url}'); this.style.display='none'; this.parentElement.innerHTML='<div style=\\'padding: 1rem; text-align: center; color: #666;\\'>Failed to load image</div>';">
-                            </div>
+                        <div class="mt-2">
+                            <img src="${message.attachment_url}" alt="${originalFileName}" class="max-w-xs rounded-lg border border-gray-200 cursor-pointer" onclick="window.open('${message.attachment_url}','_blank')" />
                         </div>
                     `;
                 } else {
-                    const iconClass = fileExtension === 'pdf' ? 'fa-file-pdf' : 
-                                    ['doc', 'docx'].includes(fileExtension) ? 'fa-file-word' : 
-                                    fileExtension === 'txt' ? 'fa-file-text' : 'fa-file';
-                    
+                    const iconClass = fileExtension === 'pdf' ? 'fa-file-pdf' : (['doc','docx'].includes(fileExtension) ? 'fa-file-word' : (fileExtension === 'txt' ? 'fa-file-lines' : 'fa-file'));
                     attachmentHtml = `
-                        <div class="message-attachment" style="margin-top: 0.5rem;">
-                            <a href="${message.attachment_url}" target="_blank" 
-                               style="display: inline-block; padding: 0.75rem; background: #f8f9fa; border: 1px solid #ddd; border-radius: 8px; text-decoration: none; color: #333; font-size: 1.5rem;">
-                                <i class="fas ${iconClass}"></i>
-                            </a>
-                        </div>
+                        <a href="${message.attachment_url}" target="_blank" class="mt-2 inline-flex items-center gap-2 px-3 py-2 rounded-md border text-sm bg-gray-50 border-gray-200 text-gray-700">
+                            <i class="fas ${iconClass}"></i>
+                            <span class="truncate max-w-[180px]">${originalFileName}</span>
+                        </a>
                     `;
                 }
             }
-            
-            // Only show content if it's not just "[Attachment]"
             const showContent = message.content && message.content !== '[Attachment]';
-            
-            messageDiv.innerHTML = `
-                <div class="message-content">
-                    ${showContent ? message.content : ''}
+            wrapper.innerHTML = `
+                <div class="max-w-[75%] ${isSent ? 'bg-indigo-600 text-white rounded-2xl rounded-br-sm' : 'bg-gray-100 text-gray-900 rounded-2xl rounded-bl-sm'} px-4 py-2 shadow">
+                    ${showContent ? `<div class="whitespace-pre-line">${message.content}</div>` : ''}
                     ${attachmentHtml}
-                    <div class="message-time" style="font-size: 0.75rem; opacity: 0.8; margin-top: 0.5rem;">${time}</div>
+                    <div class="text-[11px] opacity-80 mt-1 ${isSent ? 'text-right' : 'text-left'}">${time}</div>
                 </div>
             `;
-            
-            chatMessages.appendChild(messageDiv);
+            chatMessages.appendChild(wrapper);
         });
-        
-        // Scroll to bottom
         chatMessages.scrollTop = chatMessages.scrollHeight;
     }
     
@@ -884,8 +457,7 @@ document.getElementById('newMessageForm').addEventListener('submit', function(e)
             // Reset form
             document.getElementById('newMessageForm').reset();
             // Close modal
-            const modal = bootstrap.Modal.getInstance(document.getElementById('newMessageModal'));
-            modal.hide();
+            closeModal('newMessageModal');
             // Refresh conversations
             loadConversations();
         } else {
@@ -896,6 +468,10 @@ document.getElementById('newMessageForm').addEventListener('submit', function(e)
         showToast('Failed to send message.', 'error');
     });
 });
+
+// Simple modal helpers
+function showModal(id){ document.getElementById(id).classList.remove('hidden'); }
+function closeModal(id){ document.getElementById(id).classList.add('hidden'); }
 
 // File attachment
 document.getElementById('attachFile').addEventListener('click', function() {

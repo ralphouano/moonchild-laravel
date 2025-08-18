@@ -1,13 +1,15 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Controller;
 use App\Models\Message;
 use App\Models\User;
 use App\Http\Resources\ConversationResource;
 use App\Http\Resources\MessageResource;
 use App\Http\Resources\UserResource;
 use App\Services\ConversationService;
+use App\Http\Requests\MessageSendRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -100,13 +102,6 @@ class AdminMessageController extends Controller
                 'errors' => $e->errors()
             ], 422);
         } catch (\Exception $e) {
-            \Log::error('Message send error: ' . $e->getMessage(), [
-                'user_id' => auth()->id(),
-                'receiver_id' => $request->input('receiver_id'),
-                'has_file' => $request->hasFile('attachment'),
-                'trace' => $e->getTraceAsString()
-            ]);
-            
             return response()->json([
                 'status' => 'error',
                 'message' => 'Failed to send message: ' . $e->getMessage()
@@ -114,15 +109,42 @@ class AdminMessageController extends Controller
         }
     }
     
-    public function getUsers()
+    // Provide lightweight users list for the admin UI
+    public function listUsers()
     {
-        $users = User::where('role', 'customer')
-                    ->select('id', 'first_name', 'last_name', 'email')
-                    ->get();
+        $users = User::select('id','first_name','last_name','email')
+            ->orderBy('first_name')
+            ->get();
         
         return response()->json([
             'status' => 'success',
-            'users' => UserResource::collection($users)
+            'users' => UserResource::collection($users),
         ]);
+    }
+    
+    public function markAsRead(Request $request, Message $message)
+    {
+        try {
+            $message->update(['is_read' => true]);
+            
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Message marked as read'
+            ]);
+            
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Failed to mark message as read: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+    
+    public function showConversation(User $user)
+    {
+        $messages = $this->conversationService->getConversationMessages(auth()->id(), $user->id);
+        $this->conversationService->markMessagesAsRead($user->id, auth()->id());
+        
+        return view('admin.messages.conversation', compact('user', 'messages'));
     }
 }

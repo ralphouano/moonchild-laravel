@@ -3,320 +3,22 @@
 @section('title', 'Orders Management - Moonchild Admin')
 
 @section('styles')
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<style>
-.admin-container {
-    display: flex;
-    min-height: 100vh;
-    background: #f8f9fa;
-}
-
-.admin-sidebar {
-    width: 280px;
-    background: linear-gradient(135deg, #4b0082, #6a0dad);
-    color: white;
-    padding: 2rem 0;
-    position: fixed;
-    height: 100vh;
-    overflow-y: auto;
-    z-index: 1000;
-}
-
-.admin-main {
-    flex: 1;
-    margin-left: 280px;
-    padding: 2rem;
-}
-
-.admin-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 2rem;
-    padding: 1.5rem;
-    background: white;
-    border-radius: 15px;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-}
-
-.header-welcome h1 {
-    font-size: 2rem;
-    font-weight: 600;
-    color: #4b0082;
-    margin-bottom: 0.5rem;
-}
-
-.header-welcome p {
-    color: #666;
-    margin: 0;
-}
-
-.stats-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    gap: 1.5rem;
-    margin-bottom: 2rem;
-}
-
-.stats-card {
-    background: white;
-    border-radius: 15px;
-    padding: 2rem;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-    position: relative;
-    overflow: hidden;
-}
-
-.stats-card.primary {
-    background: linear-gradient(135deg, #f4005e, #b70d76);
-    color: white;
-}
-
-.stats-info h3 {
-    font-size: 1.1rem;
-    font-weight: 600;
-    margin-bottom: 1rem;
-    opacity: 0.9;
-}
-
-.stats-value h4 {
-    font-size: 2.5rem;
-    font-weight: 700;
-    margin-bottom: 0.5rem;
-}
-
-.trend {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-size: 0.9rem;
-    font-weight: 600;
-}
-
-.trend.positive {
-    color: #10b981;
-}
-
-.trend.negative {
-    color: #ef4444;
-}
-
-.stats-compare {
-    font-size: 0.9rem;
-    opacity: 0.7;
-    margin: 0;
-}
-
-.stats-icon {
-    position: absolute;
-    top: 1.5rem;
-    right: 1.5rem;
-    font-size: 2rem;
-    opacity: 0.2;
-}
-
-.content-card {
-    background: white;
-    border-radius: 15px;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-    overflow: hidden;
-}
-
-.card-header {
-    padding: 1.5rem;
-    border-bottom: 1px solid #eee;
-    background: #f8f9fa;
-}
-
-.header-actions {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 1rem;
-}
-
-.search-box {
-    position: relative;
-    flex: 1;
-    max-width: 300px;
-}
-
-.search-box i {
-    position: absolute;
-    left: 1rem;
-    top: 50%;
-    transform: translateY(-50%);
-    color: #666;
-}
-
-.search-box input {
-    width: 100%;
-    padding: 0.75rem 1rem 0.75rem 2.5rem;
-    border: 1px solid #ddd;
-    border-radius: 8px;
-    font-size: 0.9rem;
-}
-
-.filter-actions {
-    display: flex;
-    gap: 1rem;
-}
-
-.filter-actions .form-select {
-    min-width: 150px;
-    padding: 0.75rem;
-    border: 1px solid #ddd;
-    border-radius: 8px;
-    font-size: 0.9rem;
-}
-
-.admin-table {
-    width: 100%;
-    border-collapse: collapse;
-}
-
-.admin-table th {
-    background: #f8f9fa;
-    padding: 1rem;
-    text-align: left;
-    font-weight: 600;
-    color: #4b0082;
-    border-bottom: 2px solid #eee;
-}
-
-.admin-table td {
-    padding: 1rem;
-    border-bottom: 1px solid #eee;
-    vertical-align: middle;
-}
-
-.customer-info {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-}
-
-.customer-info h4 {
-    font-size: 1rem;
-    font-weight: 600;
-    margin: 0 0 0.25rem 0;
-    color: #333;
-}
-
-.customer-info span {
-    font-size: 0.8rem;
-    color: #666;
-}
-
-.status-badge {
-    padding: 0.25rem 0.75rem;
-    border-radius: 20px;
-    font-size: 0.8rem;
-    font-weight: 600;
-    text-transform: capitalize;
-}
-
-.status-badge.pending {
-    background: #fef3c7;
-    color: #92400e;
-}
-
-.status-badge.processing {
-    background: #dbeafe;
-    color: #1e40af;
-}
-
-.status-badge.shipping {
-    background: #d1fae5;
-    color: #065f46;
-}
-
-.status-badge.completed {
-    background: #d1fae5;
-    color: #065f46;
-}
-
-.status-badge.cancelled {
-    background: #fee2e2;
-    color: #991b1b;
-}
-
-.action-buttons {
-    display: flex;
-    gap: 0.5rem;
-}
-
-.btn-icon {
-    width: 35px;
-    height: 35px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 8px;
-    border: none;
-    font-size: 0.9rem;
-    transition: all 0.3s ease;
-}
-
-.btn-icon:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
-}
-
-@media (max-width: 768px) {
-    .admin-sidebar {
-        transform: translateX(-100%);
-        transition: transform 0.3s ease;
-    }
-    
-    .admin-sidebar.active {
-        transform: translateX(0);
-    }
-    
-    .admin-main {
-        margin-left: 0;
-    }
-    
-    .stats-grid {
-        grid-template-columns: 1fr;
-    }
-    
-    .header-actions {
-        flex-direction: column;
-        align-items: stretch;
-    }
-    
-    .search-box {
-        max-width: none;
-    }
-    
-    .filter-actions {
-        flex-wrap: wrap;
-    }
-}
-</style>
 @endsection
 
 @section('content')
-<div class="admin-container">
-    <!-- Sidebar -->
-    @include('admin.partials.sidebar')
-
-    <!-- Main Content -->
-    <main class="admin-main">
-        <header class="admin-header">
-            <div class="header-welcome">
-                <h1>Orders Management</h1>
-                <p class="text-muted">View and manage customer orders</p>
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <header class="mb-8">
+        <div class="flex justify-between items-center">
+            <div>
+                <h1 class="text-3xl font-bold text-gray-900">Orders Management</h1>
+                <p class="text-gray-600 mt-2">View and manage customer orders</p>
             </div>
-            <div class="header-actions">
-                <div class="date-filter">
-                    <i class="fas fa-calendar"></i>
-                    <select class="form-select">
+            <div class="flex items-center space-x-4">
+                <div class="relative">
+                    <i class="fas fa-calendar absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                    <select class="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
                         <option>Today</option>
                         <option>Last 7 Days</option>
                         <option selected>This Month</option>
@@ -324,67 +26,72 @@
                     </select>
                 </div>
             </div>
-        </header>
+        </div>
+    </header>
 
-        <div class="dashboard-content">
+    <div class="space-y-6">
             <!-- Order Stats -->
-            <div class="stats-grid">
-                <div class="stats-card primary">
-                    <div class="stats-info">
-                        <h3>Total Orders</h3>
-                        <div class="stats-value">
-                            <h4>{{ number_format($totalOrders) }}</h4>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="bg-gradient-to-r from-pink-500 to-rose-600 rounded-xl p-6 text-white">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-lg font-semibold opacity-90 mb-4">Total Orders</h3>
+                            <div class="text-4xl font-bold mb-2">{{ number_format($totalOrders) }}</div>
+                            <p class="text-sm opacity-70">All-time orders</p>
                         </div>
-                        <p class="stats-compare">All-time orders</p>
+                        <div class="w-16 h-16 bg-white bg-opacity-20 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-shopping-cart text-2xl"></i>
+                        </div>
                     </div>
-                    <div class="stats-chart">
-                        <canvas id="ordersChart"></canvas>
+                    <div class="mt-4">
+                        <canvas id="ordersChart" class="w-full h-16"></canvas>
                     </div>
                 </div>
-                <div class="stats-card">
-                    <div class="stats-info">
-                        <h3>Pending Orders</h3>
-                        <div class="stats-value">
-                            <h4>{{ number_format($pendingOrders) }}</h4>
-                            <span class="trend">Needs attention</span>
+                
+                <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-lg font-semibold text-gray-900 mb-4">Pending Orders</h3>
+                            <div class="text-4xl font-bold text-gray-900 mb-2">{{ number_format($pendingOrders) }}</div>
+                            <p class="text-sm text-gray-600">Orders awaiting processing</p>
                         </div>
-                        <p class="stats-compare">Orders awaiting processing</p>
-                    </div>
-                    <div class="stats-icon">
-                        <i class="fas fa-clock"></i>
+                        <div class="w-16 h-16 bg-yellow-100 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-clock text-2xl text-yellow-600"></i>
+                        </div>
                     </div>
                 </div>
-                <div class="stats-card">
-                    <div class="stats-info">
-                        <h3>Total Revenue</h3>
-                        <div class="stats-value">
-                            <h4>₱{{ number_format($totalRevenue, 2) }}</h4>
+                
+                <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-lg font-semibold text-gray-900 mb-4">Total Revenue</h3>
+                            <div class="text-4xl font-bold text-gray-900 mb-2">₱{{ number_format($totalRevenue, 2) }}</div>
+                            <p class="text-sm text-gray-600">All-time revenue</p>
                         </div>
-                        <p class="stats-compare">All-time revenue</p>
-                    </div>
-                    <div class="stats-icon">
-                        <i class="fas fa-peso-sign"></i>
+                        <div class="w-16 h-16 bg-green-100 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-peso-sign text-2xl text-green-600"></i>
+                        </div>
                     </div>
                 </div>
             </div>
 
             <!-- Orders Table -->
-            <div class="content-card">
-                <div class="card-header">
-                    <div class="header-actions">
-                        <div class="search-box">
-                            <i class="fas fa-search"></i>
-                            <input type="text" placeholder="Search orders...">
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200">
+                <div class="px-6 py-4 border-b border-gray-200 bg-gray-50">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                        <div class="relative flex-1 max-w-md">
+                            <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                            <input type="text" placeholder="Search orders..." class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
                         </div>
-                        <div class="filter-actions">
-                            <select class="form-select">
+                        <div class="flex gap-3">
+                            <select class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
                                 <option value="">All Status</option>
                                 <option value="pending">Pending</option>
                                 <option value="processing">Processing</option>
                                 <option value="completed">Completed</option>
                                 <option value="cancelled">Cancelled</option>
                             </select>
-                            <select class="form-select">
+                            <select class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
                                 <option value="">Payment Status</option>
                                 <option value="paid">Paid</option>
                                 <option value="unpaid">Unpaid</option>
@@ -392,67 +99,85 @@
                         </div>
                     </div>
                 </div>
-                <div class="table-responsive">
-                    <table class="admin-table orders-table">
-                        <thead>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
                             <tr>
-                                <th>Order ID</th>
-                                <th>Customer</th>
-                                <th>Total</th>
-                                <th>Reference #</th>
-                                <th>Status</th>
-                                <th>Date</th>
-                                <th>Remarks</th>
-                                <th>Actions</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Order ID</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Customer</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Reference #</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Remarks</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
                             </tr>
                         </thead>
-                        <tbody id="ordersTableBody">
+                        <tbody id="ordersTableBody" class="bg-white divide-y divide-gray-200">
                             @if($orders->count() > 0)
                                 @foreach($orders as $order)
-                                    <tr data-order-id="{{ $order->id }}">
-                                        <td>#ORD-{{ str_pad($order->id, 8, '0', STR_PAD_LEFT) }}</td>
-                                        <td>
-                                            <div class="customer-info">
+                                    <tr data-order-id="{{ $order->id }}" class="hover:bg-gray-50">
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                                            #ORD-{{ str_pad($order->id, 8, '0', STR_PAD_LEFT) }}
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            @if($order->customer)
                                                 <div>
-                                                    <h4>{{ $order->customer->first_name }} {{ $order->customer->last_name }}</h4>
-                                                    <span class="text-muted">{{ $order->customer->email }}</span>
+                                                    <div class="text-sm font-medium text-gray-900">{{ $order->customer->first_name }} {{ $order->customer->last_name }}</div>
+                                                    <div class="text-sm text-gray-500">{{ $order->customer->email }}</div>
                                                 </div>
-                                            </div>
+                                            @else
+                                                <div class="text-sm text-gray-500">Customer not found</div>
+                                            @endif
                                         </td>
-                                        <td>₱{{ number_format($order->total_amount, 2) }}</td>
-                                        <td>
-                                            <div class="reference-number">
-                                                <span class="ref-value">{{ $order->payment_reference ?? '' }}</span>
-                                            </div>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 font-medium">
+                                            ₱{{ number_format($order->total_amount, 2) }}
                                         </td>
-                                        <td>
-                                            <span class="status-badge {{ $order->status }}">
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                            {{ $order->payment_reference ?? '—' }}
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full 
+                                                {{ $order->status === 'pending' ? 'bg-yellow-100 text-yellow-800' : 
+                                                   ($order->status === 'processing' ? 'bg-blue-100 text-blue-800' : 
+                                                   ($order->status === 'shipping' ? 'bg-indigo-100 text-indigo-800' : 
+                                                   ($order->status === 'completed' ? 'bg-green-100 text-green-800' : 
+                                                   'bg-red-100 text-red-800'))) }}">
                                                 {{ ucfirst($order->status) }}
                                             </span>
+                                            @if($order->status === 'pending')
+                                                <div class="text-xs text-gray-500 mt-1">Stock not yet reduced</div>
+                                            @elseif($order->status === 'processing')
+                                                <div class="text-xs text-green-600 mt-1">Stock reduced</div>
+                                            @endif
                                         </td>
-                                        <td>{{ $order->created_at->format('M d, Y') }}</td>
-                                        <td>{{ $order->payment_method === 'gcash' ? 'Paid via GCash' : ($order->payment_method === 'bank' ? 'Paid via Bank Transfer' : '—') }}</td>
-                                        <td>
-                                            <div class="action-buttons">
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                            {{ $order->created_at->format('M d, Y') }}
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                            {{ $order->payment_method === 'gcash' ? 'Paid via GCash' : ($order->payment_method === 'bank' ? 'Paid via Bank Transfer' : '—') }}
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                            <div class="flex space-x-2">
                                                 @if($order->status === 'pending')
-                                                    <button class="btn btn-sm btn-success btn-approve-order" title="Approve Order" data-order-id="{{ $order->id }}">
-                                                        <i class="fas fa-check"></i>
+                                                    <button class="inline-flex items-center px-3 py-1 border border-transparent text-xs font-medium rounded-md text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 btn-approve-order" title="Approve Order & Reduce Stock" data-order-id="{{ $order->id }}">
+                                                        <i class="fas fa-check mr-1"></i> Approve
                                                     </button>
-                                                    <button class="btn btn-sm btn-danger btn-decline-order" title="Decline Order" data-order-id="{{ $order->id }}">
-                                                        <i class="fas fa-times"></i>
+                                                    <button class="inline-flex items-center px-3 py-1 border border-transparent text-xs font-medium rounded-md text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 btn-decline-order" title="Decline Order" data-order-id="{{ $order->id }}">
+                                                        <i class="fas fa-times mr-1"></i> Decline
                                                     </button>
                                                 @endif
                                                 @if($order->status === 'processing')
                                                     <button class="btn btn-sm btn-primary btn-ship-order" title="Ship Order" data-order-id="{{ $order->id }}">
-                                                        <i class="fas fa-truck"></i> Ship Order
+                                                        <i class="fas fa-truck mr-1"></i> Ship
                                                     </button>
                                                 @endif
                                                 @if($order->status === 'shipping')
                                                     <button class="btn btn-sm btn-success btn-deliver-order" title="Mark as Delivered" data-order-id="{{ $order->id }}">
-                                                        <i class="fas fa-truck-check"></i> Mark as Delivered
+                                                        <i class="fas fa-truck-check mr-1"></i> Deliver
                                                     </button>
                                                 @endif
-                                                <button class="btn btn-sm btn-icon btn-view-details" title="View Details" data-bs-toggle="modal" data-bs-target="#orderDetailsModal" data-order-id="{{ $order->id }}">
+                                                <button class="inline-flex items-center px-2 py-1 border border-gray-300 text-xs font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 btn-view-details" title="View Details" data-order-id="{{ $order->id }}">
                                                     <i class="fas fa-eye"></i>
                                                 </button>
                                             </div>
@@ -461,10 +186,12 @@
                                 @endforeach
                             @else
                                 <tr>
-                                    <td colspan="8" class="text-center py-5">
-                                        <i class="fas fa-box-open fa-3x text-muted"></i>
-                                        <h4 class="mt-3">No Orders Found</h4>
-                                        <p class="text-muted">There are no orders to display yet.</p>
+                                    <td colspan="8" class="px-6 py-12 text-center">
+                                        <div class="text-gray-400">
+                                            <i class="fas fa-box-open text-4xl mb-4"></i>
+                                            <h4 class="text-lg font-medium text-gray-900 mt-4">No Orders Found</h4>
+                                            <p class="text-gray-500">There are no orders to display yet.</p>
+                                        </div>
                                     </td>
                                 </tr>
                             @endif
@@ -473,52 +200,49 @@
                 </div>
             </div>
         </div>
-    </main>
+    </div>
 </div>
 
 <!-- Order Details Modal -->
-<div class="modal fade" id="orderDetailsModal" tabindex="-1">
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Order Details</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body">
-                <!-- Order details content will be loaded here -->
-            </div>
+<div id="orderDetailsModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full hidden z-50">
+    <div class="relative top-20 mx-auto p-5 border w-11/12 md:w-3/4 lg:w-1/2 shadow-lg rounded-md bg-white">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-lg font-medium text-gray-900" id="modalTitle">Order Details</h3>
+            <button type="button" class="text-gray-400 hover:text-gray-600" onclick="closeModal('orderDetailsModal')">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+        </div>
+        <div id="modalBody">
+            <!-- Order details content will be loaded here -->
         </div>
     </div>
 </div>
 
 <!-- Ship Order Modal -->
-<div class="modal fade" id="shipOrderModal" tabindex="-1">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Ship Order</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body">
-                <form id="shipOrderForm">
-                    <input type="hidden" name="order_id" id="shipOrderId">
-                    <div class="mb-3">
-                        <label for="trackingNumber" class="form-label">Tracking Number</label>
-                        <input type="text" class="form-control" id="trackingNumber" name="tracking_number" required>
-                    </div>
-                </form>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                <button type="submit" form="shipOrderForm" class="btn btn-primary">Mark as Shipped</button>
-            </div>
+<div id="shipOrderModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full hidden z-50">
+    <div class="relative top-20 mx-auto p-5 border w-11/12 md:w-1/2 shadow-lg rounded-md bg-white">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-lg font-medium text-gray-900">Ship Order</h3>
+            <button type="button" class="text-gray-400 hover:text-gray-600" onclick="closeModal('shipOrderModal')">
+                <i class="fas fa-times text-xl"></i>
+            </button>
         </div>
+        <form id="shipOrderForm">
+            <input type="hidden" name="order_id" id="shipOrderId">
+            <div class="mb-4">
+                <label for="trackingNumber" class="block text-sm font-medium text-gray-700 mb-2">Tracking Number</label>
+                <input type="text" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500" id="trackingNumber" name="tracking_number" required>
+            </div>
+            <div class="flex justify-end space-x-3">
+                <button type="button" class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-200 border border-gray-300 rounded-md hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500" onclick="closeModal('shipOrderModal')">Cancel</button>
+                <button type="submit" class="px-4 py-2 text-sm font-medium text-white bg-purple-600 border border-transparent rounded-md hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500">Mark as Shipped</button>
+            </div>
+        </form>
     </div>
 </div>
 @endsection
 
 @section('scripts')
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
@@ -583,8 +307,7 @@ document.addEventListener('click', function(e) {
         const orderId = shipBtn.dataset.orderId;
         document.getElementById('shipOrderId').value = orderId;
         document.getElementById('trackingNumber').value = '';
-        const shipOrderModal = new bootstrap.Modal(document.getElementById('shipOrderModal'));
-        shipOrderModal.show();
+        showModal('shipOrderModal');
     }
 
     if (deliverBtn) {
@@ -624,7 +347,7 @@ function updateOrderStatus(orderId, newStatus, buttonElement) {
     `;
     
     fetch(`/admin/orders/${orderId}/status`, {
-        method: 'PUT',
+        method: 'PATCH',
         headers: {
             'Content-Type': 'application/json',
             'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
@@ -672,10 +395,9 @@ function loadOrderDetails(orderId) {
     .then(response => response.json())
     .then(data => {
         if (data.status === 'success') {
-            document.querySelector('#orderDetailsModal .modal-title').textContent = 'Order #' + data.order.order_code;
-            document.querySelector('#orderDetailsModal .modal-body').innerHTML = data.html;
-            const modal = new bootstrap.Modal(document.getElementById('orderDetailsModal'));
-            modal.show();
+            document.getElementById('modalTitle').textContent = 'Order #' + data.order.id;
+            document.getElementById('modalBody').innerHTML = data.html;
+            showModal('orderDetailsModal');
         } else {
             Swal.fire({
                 icon: 'error',
@@ -709,7 +431,7 @@ document.getElementById('shipOrderForm').addEventListener('submit', function(e) 
     }
     
     fetch(`/admin/orders/${orderId}/status`, {
-        method: 'PUT',
+        method: 'PATCH',
         headers: {
             'Content-Type': 'application/json',
             'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
@@ -721,8 +443,7 @@ document.getElementById('shipOrderForm').addEventListener('submit', function(e) 
     })
     .then(response => response.json())
     .then(data => {
-        const modal = bootstrap.Modal.getInstance(document.getElementById('shipOrderModal'));
-        modal.hide();
+        closeModal('shipOrderModal');
         
         if (data.status === 'success') {
             Swal.fire({
@@ -749,6 +470,22 @@ document.getElementById('shipOrderForm').addEventListener('submit', function(e) 
             text: 'An unexpected error occurred.'
         });
     });
+});
+
+// Modal helper functions
+function showModal(modalId) {
+    document.getElementById(modalId).classList.remove('hidden');
+}
+
+function closeModal(modalId) {
+    document.getElementById(modalId).classList.add('hidden');
+}
+
+// Close modals when clicking outside
+document.addEventListener('click', function(e) {
+    if (e.target.classList.contains('fixed') && e.target.classList.contains('inset-0')) {
+        e.target.classList.add('hidden');
+    }
 });
 </script>
 @endsection

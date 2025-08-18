@@ -50,6 +50,11 @@ class Product extends Model
         return $this->hasMany(OrderItem::class);
     }
 
+    public function stockMovements()
+    {
+        return $this->hasMany(StockMovement::class);
+    }
+
     /**
      * Scope a query to only include active products.
      */
@@ -80,6 +85,28 @@ class Product extends Model
     public function isInStock()
     {
         return $this->stock > 0;
+    }
+
+    /**
+     * Get available stock (excluding pending orders).
+     */
+    public function getAvailableStockAttribute()
+    {
+        $pendingOrderQuantity = $this->orderItems()
+            ->whereHas('order', function($query) {
+                $query->where('status', 'pending');
+            })
+            ->sum('quantity');
+        
+        return max(0, $this->stock - $pendingOrderQuantity);
+    }
+
+    /**
+     * Check if product has sufficient available stock.
+     */
+    public function hasAvailableStock($quantity = 1)
+    {
+        return $this->available_stock >= $quantity;
     }
 
     /**
