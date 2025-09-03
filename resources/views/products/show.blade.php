@@ -609,6 +609,25 @@ body .swal2-container {
 body .swal2-popup {
     z-index: 100000 !important;
 }
+
+/*********************************
+ * Product Reviews (theme styles)
+ *********************************/
+.product-reviews { background: #fff; border-radius: 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.06); }
+.product-reviews h3 { font-size: 1.6rem; font-weight: 700; color: #4b0082; border-bottom: 2px solid #f4005e; padding-bottom: .5rem; margin-bottom: 1.25rem; }
+.product-reviews .rating-distribution .bg-light { background: #f3e8f6 !important; }
+.product-reviews .rating-distribution .bg-warning { background: linear-gradient(90deg, #f4005e 0%, #b70d76 100%) !important; }
+.product-reviews .card { border: 1px solid #f3e8f6; border-radius: 14px; }
+.product-reviews .card-title { color: #4b0082; font-weight: 700; }
+.product-reviews .form-select, .product-reviews .form-control { border: 2px solid #e8e8f3; border-radius: 12px; background: #fbfbfe; }
+.product-reviews .form-select:focus, .product-reviews .form-control:focus { border-color: #f4005e; box-shadow: 0 0 0 4px rgba(244,0,94,.12); background: #fff; }
+.product-reviews .btn-primary { background: linear-gradient(135deg, #f4005e 0%, #b70d76 50%, #4b0082 100%); border: none; border-radius: 12px; padding: .65rem 1.25rem; font-weight: 700; letter-spacing: .3px; }
+.product-reviews .btn-primary:hover { filter: brightness(1.05); transform: translateY(-1px); }
+.reviews-list .border { border: 1px solid #f1e6f4 !important; border-left: 4px solid #f4005e !important; border-radius: 12px; }
+.reviews-list .btn-outline-secondary { border-color: #f4005e; color: #f4005e; border-width: 2px; border-radius: 9999px; padding: .35rem .75rem; font-weight: 600; }
+.reviews-list .btn-outline-secondary:hover { background: #f4005e; color: #fff; }
+.reviews-list .fw-bold { color: #4b0082; }
+.reviews-list small.text-muted { color: #6b7280 !important; }
 </style>
 @endsection
 
@@ -725,6 +744,127 @@ body .swal2-popup {
                             </a>
                         </div>
                     @endauth
+                </div>
+            </div>
+        </div>
+
+        <!-- Reviews -->
+        <div class="product-reviews py-5" id="reviews">
+            <div class="container">
+                <h3 class="mb-3">Customer Reviews</h3>
+
+                <div class="mb-4 d-flex align-items-center gap-3">
+                    <div class="h4 m-0">{{ number_format($averageRating, 1) }}/5</div>
+                    <div>Based on {{ $reviewsCount }} review{{ $reviewsCount === 1 ? '' : 's' }}</div>
+                </div>
+
+                <div class="rating-distribution mb-4">
+                    @for ($i = 5; $i >= 1; $i--)
+                        <div class="d-flex align-items-center gap-2 mb-1">
+                            <div style="width: 30px;">{{ $i }}★</div>
+                            <div class="flex-1 bg-light" style="height:8px; border-radius:4px;">
+                                <div class="bg-warning" style="height:8px; width: {{ ($ratingDistribution[$i] ?? 0) && $reviewsCount ? round(($ratingDistribution[$i] / $reviewsCount) * 100) : 0 }}%; border-radius:4px;"></div>
+                            </div>
+                            <div style="width: 40px;" class="text-end">{{ $ratingDistribution[$i] ?? 0 }}</div>
+                        </div>
+                    @endfor
+                </div>
+
+                @auth
+                    <div class="card mb-4">
+                        <div class="card-body">
+                            @if ($userReview)
+                                <h5 class="card-title">Your Review</h5>
+                                <form method="POST" action="{{ route('reviews.update', $userReview) }}">
+                                    @csrf
+                                    @method('PUT')
+                                    <div class="mb-2">
+                                        <label class="form-label">Rating</label>
+                                        <select class="form-select" name="rating" required>
+                                            @for ($i = 1; $i <= 5; $i++)
+                                                <option value="{{ $i }}" {{ $userReview->rating == $i ? 'selected' : '' }}>{{ $i }}</option>
+                                            @endfor
+                                        </select>
+                                    </div>
+                                    <div class="mb-2">
+                                        <label class="form-label">Title</label>
+                                        <input class="form-control" type="text" name="title" value="{{ $userReview->title }}" maxlength="255">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Review</label>
+                                        <textarea class="form-control" name="review" rows="3" maxlength="2000">{{ $userReview->review }}</textarea>
+                                    </div>
+                                    <button class="btn btn-primary" type="submit">Update Review</button>
+                                    <button class="btn btn-outline-danger ms-2" formaction="{{ route('reviews.destroy', $userReview) }}" formmethod="POST" onclick="return confirm('Delete your review?')">
+                                        @method('DELETE')
+                                        @csrf
+                                        Delete
+                                    </button>
+                                </form>
+                            @elseif ($canReview)
+                                <h5 class="card-title">Write a Review</h5>
+                                <form method="POST" action="{{ route('products.reviews.store', $product) }}">
+                                    @csrf
+                                    <div class="mb-2">
+                                        <label class="form-label">Rating</label>
+                                        <select class="form-select" name="rating" required>
+                                            <option value="">Select</option>
+                                            @for ($i = 1; $i <= 5; $i++)
+                                                <option value="{{ $i }}">{{ $i }}</option>
+                                            @endfor
+                                        </select>
+                                    </div>
+                                    <div class="mb-2">
+                                        <label class="form-label">Title</label>
+                                        <input class="form-control" type="text" name="title" maxlength="255">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Review</label>
+                                        <textarea class="form-control" name="review" rows="3" maxlength="2000"></textarea>
+                                    </div>
+                                    <button class="btn btn-primary" type="submit">Submit Review</button>
+                                </form>
+                            @else
+                                <div class="text-muted">You must purchase this product before writing a review.</div>
+                            @endif
+                        </div>
+                    </div>
+                @else
+                    <div class="alert alert-info">Please log in to write a review.</div>
+                @endauth
+
+                <div class="reviews-list">
+                    @forelse ($reviews as $review)
+                        <div class="border rounded p-3 mb-3">
+                            <div class="d-flex justify-content-between">
+                                <div class="fw-bold">{{ $review->user->first_name }} {{ $review->user->last_name }}</div>
+                                <div>{{ $review->rating }}★</div>
+                            </div>
+                            @if ($review->title)
+                                <div class="mt-1 fw-semibold">{{ $review->title }}</div>
+                            @endif
+                            @if ($review->review)
+                                <div class="mt-1">{{ $review->review }}</div>
+                            @endif
+                            <div class="mt-2 d-flex justify-content-between align-items-center">
+                                <small class="text-muted">{{ $review->created_at->diffForHumans() }} @if($review->is_verified_purchase) • Verified Purchase @endif</small>
+                                @auth
+                                    <form method="POST" action="{{ route('reviews.helpful', $review) }}">
+                                        @csrf
+                                        <button class="btn btn-sm btn-outline-secondary" type="submit">
+                                            Helpful ({{ $review->helpful_votes_count }})
+                                        </button>
+                                    </form>
+                                @endauth
+                            </div>
+                        </div>
+                    @empty
+                        <div class="text-muted">No reviews yet.</div>
+                    @endforelse
+
+                    <div class="mt-3">
+                        {{ $reviews->links() }}
+                    </div>
                 </div>
             </div>
         </div>

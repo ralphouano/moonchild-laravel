@@ -29,6 +29,14 @@
                 </a>
             </li>
 
+            @if(auth()->user()->role === 'admin')
+            <li class="nav-item">
+                <a href="{{ route('admin.staff.index') }}" class="nav-link {{ request()->routeIs('admin.staff.*') ? 'active' : '' }}">
+                    <i class="fas fa-users w-5"></i>
+                    <span>Staff Management</span>
+                </a>
+            </li>
+
             <li class="nav-item">
                 <a href="{{ route('admin.inventory.index') }}" class="nav-link {{ request()->routeIs('admin.inventory.*') ? 'active' : '' }}">
                     <i class="fas fa-warehouse w-5"></i>
@@ -43,12 +51,8 @@
                 </a>
             </li>
 
-            <li class="nav-item">
-                <a href="{{ route('admin.reports') }}" class="nav-link {{ request()->routeIs('admin.reports.*') ? 'active' : '' }}">
-                    <i class="fas fa-chart-bar w-5"></i>
-                    <span>Reports</span>
-                </a>
-            </li>
+            <!-- Reports removed -->
+            @endif
         </ul>
     </nav>
 

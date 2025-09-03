@@ -17,15 +17,16 @@ class AdminMiddleware
     public function handle(Request $request, Closure $next): Response
     {
         // Check if user is authenticated
-        if (!Auth::check()) {
+        if (! Auth::check()) {
             if ($request->expectsJson()) {
                 return response()->json(['message' => 'Unauthenticated'], 401);
             }
+
             return redirect()->route('admin.login');
         }
-        
-        // Check if user is admin
-        if (Auth::user()->role !== 'admin') {
+
+        // Check if user is admin or staff
+        if (! in_array(Auth::user()->role, ['admin', 'staff'])) {
             // Log unauthorized access attempt
             \Log::warning('Unauthorized admin access attempt', [
                 'user_id' => Auth::id(),
@@ -33,23 +34,25 @@ class AdminMiddleware
                 'user_role' => Auth::user()->role,
                 'ip' => $request->ip(),
                 'user_agent' => $request->userAgent(),
-                'requested_url' => $request->fullUrl()
+                'requested_url' => $request->fullUrl(),
             ]);
-            
+
             if ($request->expectsJson()) {
-                return response()->json(['message' => 'Access denied. Admin privileges required.'], 403);
+                return response()->json(['message' => 'Access denied. Admin or staff privileges required.'], 403);
             }
-            return redirect()->route('admin.login')->with('error', 'Access denied. Admin privileges required.');
+
+            return redirect()->route('admin.login')->with('error', 'Access denied. Admin or staff privileges required.');
         }
-        
-        // Log successful admin access
-        \Log::info('Admin access granted', [
-            'admin_id' => Auth::id(),
-            'admin_email' => Auth::user()->email,
+
+        // Log successful admin/staff access
+        \Log::info('Admin/Staff access granted', [
+            'user_id' => Auth::id(),
+            'user_email' => Auth::user()->email,
+            'user_role' => Auth::user()->role,
             'ip' => $request->ip(),
-            'requested_url' => $request->fullUrl()
+            'requested_url' => $request->fullUrl(),
         ]);
-        
+
         return $next($request);
     }
 }

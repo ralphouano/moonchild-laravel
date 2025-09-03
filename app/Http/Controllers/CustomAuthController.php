@@ -54,7 +54,8 @@ class CustomAuthController extends Controller
 
         return response()->json([
             'status' => 'error',
-            'message' => $result['message']
+            'message' => $result['message'],
+            'fields' => $result['fields'] ?? null
         ], $result['status'] ?? 500);
     }
 

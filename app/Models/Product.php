@@ -56,6 +56,22 @@ class Product extends Model
     }
 
     /**
+     * Get the reviews for this product.
+     */
+    public function reviews()
+    {
+        return $this->hasMany(ProductReview::class);
+    }
+
+    /**
+     * Get approved reviews for this product.
+     */
+    public function approvedReviews()
+    {
+        return $this->reviews()->approved();
+    }
+
+    /**
      * Scope a query to only include active products.
      */
     public function scopeActive($query)
@@ -141,5 +157,74 @@ class Product extends Model
         
         // Return a placeholder image
         return asset('assets/images/placeholder.jpg');
+    }
+
+    /**
+     * Get the average rating for this product.
+     */
+    public function getAverageRatingAttribute(): float
+    {
+        return $this->approvedReviews()->avg('rating') ?? 0;
+    }
+
+    /**
+     * Get the total number of reviews for this product.
+     */
+    public function getReviewsCountAttribute(): int
+    {
+        return $this->approvedReviews()->count();
+    }
+
+    /**
+     * Get rating distribution (count of reviews by rating).
+     */
+    public function getRatingDistributionAttribute(): array
+    {
+        $distribution = [];
+        for ($i = 1; $i <= 5; $i++) {
+            $distribution[$i] = $this->approvedReviews()->byRating($i)->count();
+        }
+        return $distribution;
+    }
+
+    /**
+     * Check if user has reviewed this product.
+     */
+    public function hasUserReviewed(int $userId): bool
+    {
+        return $this->reviews()->where('user_id', $userId)->exists();
+    }
+
+    /**
+     * Get user's review for this product.
+     */
+    public function getUserReview(int $userId): ?ProductReview
+    {
+        return $this->reviews()->where('user_id', $userId)->first();
+    }
+
+    /**
+     * Get the wishlist items for this product.
+     */
+    public function wishlistItems()
+    {
+        return $this->hasMany(Wishlist::class);
+    }
+
+    /**
+     * Get the users who have this product in their wishlist.
+     */
+    public function wishlistedBy()
+    {
+        return $this->belongsToMany(User::class, 'wishlists')
+                    ->withTimestamps();
+    }
+
+    /**
+     * Check if a user has this product in their wishlist.
+     */
+    public function isWishlistedBy(int $userId): bool
+    {
+        return $this->wishlistItems()->where('user_id', $userId)->exists();
     }
 }

@@ -24,6 +24,14 @@ class ProductRepository
     }
 
     /**
+     * Get active products query builder
+     */
+    public function getActiveProductsQuery()
+    {
+        return $this->model->active();
+    }
+
+    /**
      * Get products with pagination and filters
      */
     public function getFilteredProducts(array $filters = [], int $perPage = 15): LengthAwarePaginator

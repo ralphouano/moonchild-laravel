@@ -99,6 +99,55 @@ class UserService
     public function register(array $data): array
     {
         try {
+            // Validate required fields
+            $requiredFields = ['first_name', 'last_name', 'email', 'password', 'country', 'state', 'city', 'address', 'postal_code'];
+            $missingFields = [];
+            
+            foreach ($requiredFields as $field) {
+                if (empty($data[$field])) {
+                    $missingFields[] = $field;
+                }
+            }
+            
+            if (!empty($missingFields)) {
+                return [
+                    'success' => false,
+                    'message' => 'Please fill in all required fields.',
+                    'fields' => array_fill_keys($missingFields, 'This field is required'),
+                    'status' => 422
+                ];
+            }
+            
+            // Validate email format
+            if (!filter_var($data['email'], FILTER_VALIDATE_EMAIL)) {
+                return [
+                    'success' => false,
+                    'message' => 'Please enter a valid email address.',
+                    'fields' => ['cartRegisterEmail' => 'Invalid email format'],
+                    'status' => 422
+                ];
+            }
+            
+            // Check if email already exists
+            if ($this->userRepository->emailExists($data['email'])) {
+                return [
+                    'success' => false,
+                    'message' => 'This email address is already registered.',
+                    'fields' => ['cartRegisterEmail' => 'Email already exists'],
+                    'status' => 422
+                ];
+            }
+            
+            // Validate password strength
+            if (strlen($data['password']) < 8) {
+                return [
+                    'success' => false,
+                    'message' => 'Password must be at least 8 characters long.',
+                    'fields' => ['cartRegisterPassword' => 'Password too short'],
+                    'status' => 422
+                ];
+            }
+            
             // Create user
             $user = $this->userRepository->create([
                 'first_name' => $data['first_name'],

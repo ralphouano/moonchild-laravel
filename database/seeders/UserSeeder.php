@@ -14,36 +14,42 @@ class UserSeeder extends Seeder
      */
     public function run(): void
     {
-        // Create admin user
-        User::create([
-            'email' => 'admin@moonchild.com',
-            'password' => Hash::make('password'),
-            'first_name' => 'Admin',
-            'last_name' => 'User',
-            'role' => 'admin',
-            'is_verified' => true,
-            'country' => 'Philippines',
-            'state' => 'Metro Manila',
-            'city' => 'Manila',
-            'address' => '123 Admin Street',
-            'phone_number' => '+639123456789',
-            'postal_code' => '1000',
-        ]);
+        // Create or update admin user
+        User::updateOrCreate(
+            ['email' => 'admin@moonchild.com'],
+            [
+                'password' => Hash::make('admin123'),
+                'first_name' => 'Admin',
+                'last_name' => 'User',
+                'role' => 'admin',
+                'is_verified' => true,
+                'email_verified_at' => now(),
+                'country' => 'Philippines',
+                'state' => 'Metro Manila',
+                'city' => 'Manila',
+                'address' => '123 Admin Street',
+                'phone_number' => '+639123456789',
+                'postal_code' => '1000',
+            ]
+        );
 
-        // Create regular user
-        User::create([
-            'email' => 'customer@moonchild.com',
-            'password' => Hash::make('password'),
-            'first_name' => 'John',
-            'last_name' => 'Doe',
-            'role' => 'customer',
-            'is_verified' => true,
-            'country' => 'Philippines',
-            'state' => 'Metro Manila',
-            'city' => 'Quezon City',
-            'address' => '456 Customer Avenue',
-            'phone_number' => '+639987654321',
-            'postal_code' => '1100',
-        ]);
+        // Create or update regular user
+        User::updateOrCreate(
+            ['email' => 'customer@moonchild.com'],
+            [
+                'password' => Hash::make('password'),
+                'first_name' => 'John',
+                'last_name' => 'Doe',
+                'role' => 'customer',
+                'is_verified' => true,
+                'email_verified_at' => now(),
+                'country' => 'Philippines',
+                'state' => 'Metro Manila',
+                'city' => 'Quezon City',
+                'address' => '456 Customer Avenue',
+                'phone_number' => '+639987654321',
+                'postal_code' => '1100',
+            ]
+        );
     }
 }

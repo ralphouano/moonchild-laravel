@@ -371,6 +371,9 @@
                         <option>Last Month</option>
                     </select>
                 </div>
+                <a href="{{ route('admin.inventory.export') }}" class="btn btn-outline-primary btn-sm">
+                    <i class="fas fa-file-export"></i> Export CSV
+                </a>
                 <button id="openAddProduct" class="btn btn-primary btn-sm">
                     <i class="fas fa-plus"></i> Add Product
                 </button>

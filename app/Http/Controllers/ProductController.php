@@ -26,12 +26,46 @@ class ProductController extends Controller
             'search' => $request->get('search'),
             'min_price' => $request->get('min_price'),
             'max_price' => $request->get('max_price'),
-            'sort' => $request->get('sort', 'newest')
+            'rating' => $request->get('rating'),
+            'in_stock' => $request->get('in_stock'),
+            'sort' => $request->get('sort', 'newest'),
+            'per_page' => $request->get('per_page', 12)
         ];
 
-        $data = $this->productService->getFilteredProducts($filters, 12);
+        $data = $this->productService->getAdvancedFilteredProducts($filters);
+
+        // Normalize categories for the blade (expects a flat list of names)
+        $data['categories'] = collect($data['available_filters']['categories'] ?? [])->pluck('label');
         
         return view('products.index', $data);
+    }
+
+    /**
+     * Advanced search API endpoint.
+     */
+    public function search(Request $request)
+    {
+        $filters = [
+            'search' => $request->get('q'),
+            'category' => $request->get('category'),
+            'min_price' => $request->get('min_price'),
+            'max_price' => $request->get('max_price'),
+            'rating' => $request->get('rating'),
+            'in_stock' => $request->get('in_stock'),
+            'sort' => $request->get('sort', 'relevance'),
+            'per_page' => $request->get('per_page', 20)
+        ];
+
+        $data = $this->productService->getAdvancedFilteredProducts($filters);
+        
+        return response()->json([
+            'success' => true,
+            'products' => $data['products'],
+            'filters' => $data['available_filters'],
+            'total' => $data['products']->total(),
+            'current_page' => $data['products']->currentPage(),
+            'last_page' => $data['products']->lastPage(),
+        ]);
     }
 
     /**
@@ -70,7 +104,29 @@ class ProductController extends Controller
             abort(404, 'Product not found');
         }
         
-        return view('products.show', compact('product'));
+        $relatedProducts = $this->productService->getRelatedProducts($product, 8);
+        
+        // Reviews data for the product page
+        $reviews = $product->approvedReviews()
+            ->with('user')
+            ->orderBy('created_at', 'desc')
+            ->paginate(5);
+        $averageRating = $product->average_rating;
+        $reviewsCount = $product->reviews_count;
+        $ratingDistribution = $product->rating_distribution;
+        $userReview = auth()->check() ? $product->getUserReview(auth()->id()) : null;
+        $canReview = auth()->check() ? ! $product->hasUserReviewed(auth()->id()) : false;
+        
+        return view('products.show', compact(
+            'product',
+            'relatedProducts',
+            'reviews',
+            'averageRating',
+            'reviewsCount',
+            'ratingDistribution',
+            'userReview',
+            'canReview'
+        ));
     }
 
     /**

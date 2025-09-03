@@ -64,7 +64,7 @@ class User extends Authenticatable
      */
     public function getFullNameAttribute()
     {
-        return $this->first_name . ' ' . $this->last_name;
+        return $this->first_name.' '.$this->last_name;
     }
 
     /**
@@ -76,27 +76,43 @@ class User extends Authenticatable
     }
 
     /**
+     * Check if user is staff (admin or staff role).
+     */
+    public function isStaff()
+    {
+        return in_array($this->role, ['admin', 'staff']);
+    }
+
+    /**
+     * Check if user is customer.
+     */
+    public function isCustomer()
+    {
+        return $this->role === 'customer';
+    }
+
+    /**
      * Check if email verification is required for this user.
-     * Admin users don't need email verification.
+     * Admin and staff users don't need email verification.
      */
     public function requiresEmailVerification()
     {
-        return $this->role !== 'admin';
+        return ! in_array($this->role, ['admin', 'staff']);
     }
 
     /**
      * Override the default hasVerifiedEmail method.
-     * Admin users are considered verified by default.
+     * Admin and staff users are considered verified by default.
      */
     public function hasVerifiedEmail()
     {
-        // Admin users are always considered verified
-        if ($this->isAdmin()) {
+        // Admin and staff users are always considered verified
+        if ($this->isStaff()) {
             return true;
         }
-        
+
         // For regular users, check the email_verified_at field
-        return !is_null($this->email_verified_at);
+        return ! is_null($this->email_verified_at);
     }
 
     /**
@@ -129,5 +145,30 @@ class User extends Authenticatable
     public function receivedMessages()
     {
         return $this->hasMany(Message::class, 'receiver_id');
+    }
+
+    /**
+     * Get the user's wishlist items.
+     */
+    public function wishlistItems()
+    {
+        return $this->hasMany(Wishlist::class);
+    }
+
+    /**
+     * Get the products in the user's wishlist.
+     */
+    public function wishlistProducts()
+    {
+        return $this->belongsToMany(Product::class, 'wishlists')
+                    ->withTimestamps();
+    }
+
+    /**
+     * Get the user's returns.
+     */
+    public function returns()
+    {
+        return $this->hasMany(ProductReturn::class);
     }
 }

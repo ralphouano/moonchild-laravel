@@ -9,9 +9,16 @@
 @section('content')
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <!-- Header -->
-        <div class="mb-8">
-            <h1 class="text-3xl font-bold text-gray-900">Sold Items</h1>
-            <p class="text-gray-600 mt-2">Track your product sales and performance</p>
+        <div class="mb-8 flex items-center justify-between">
+            <div>
+                <h1 class="text-3xl font-bold text-gray-900">Sold Items</h1>
+                <p class="text-gray-600 mt-2">Track your product sales and performance</p>
+            </div>
+            <div>
+                <a href="{{ route('admin.sold.export') }}" class="inline-flex items-center px-3 py-2 rounded-md border border-primary text-primary hover:bg-primary hover:text-white transition">
+                    <i class="fas fa-file-export mr-2"></i> Export CSV
+                </a>
+            </div>
         </div>
 
         <!-- Sales Summary Cards -->

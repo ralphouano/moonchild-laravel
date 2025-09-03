@@ -157,6 +157,14 @@
                                 <div class="text-right">
                                     <p class="text-sm font-medium text-gray-900">₱{{ number_format($item->price, 2) }}</p>
                                     <p class="text-sm text-gray-500">₱{{ number_format($item->price * $item->quantity, 2) }}</p>
+
+                                    @auth
+                                        @if($order->status === 'delivered' && !$item->product->hasUserReviewed(auth()->id()))
+                                            <a href="{{ route('products.show', $item->product) }}#reviews" class="inline-flex items-center mt-2 px-3 py-1.5 text-xs font-medium rounded-md text-white bg-pink-600 hover:bg-pink-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-pink-500">
+                                                Leave a review
+                                            </a>
+                                        @endif
+                                    @endauth
                                 </div>
                             </div>
                         @endforeach

@@ -142,4 +142,38 @@ class AdminInventoryController extends Controller
             ], 500);
         }
     }
+
+    public function exportCsv()
+    {
+        $fileName = 'inventory_' . now()->format('Ymd_His') . '.csv';
+        $headers = [
+            'Content-Type' => 'text/csv',
+            'Content-Disposition' => 'attachment; filename="' . $fileName . '"',
+        ];
+
+        $callback = function () {
+            $handle = fopen('php://output', 'w');
+            // Header row
+            fputcsv($handle, ['ID', 'Name', 'Category', 'Price', 'Stock', 'Status']);
+
+            Product::select('id', 'name', 'category', 'price', 'stock', 'status')
+                ->orderBy('name')
+                ->chunk(500, function ($rows) use ($handle) {
+                    foreach ($rows as $row) {
+                        fputcsv($handle, [
+                            $row->id,
+                            $row->name,
+                            $row->category,
+                            number_format($row->price, 2, '.', ''),
+                            $row->stock,
+                            $row->status,
+                        ]);
+                    }
+                });
+
+            fclose($handle);
+        };
+
+        return response()->stream($callback, 200, $headers);
+    }
 }

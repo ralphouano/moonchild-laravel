@@ -38,6 +38,191 @@ class ProductService
     }
 
     /**
+     * Get advanced filtered products with enhanced search capabilities
+     */
+    public function getAdvancedFilteredProducts(array $filters = []): array
+    {
+        $perPage = $filters['per_page'] ?? 12;
+        
+        $query = $this->productRepository->getActiveProductsQuery();
+
+        // Search functionality
+        if (!empty($filters['search'])) {
+            $searchTerm = trim($filters['search']);
+            $query->where(function($q) use ($searchTerm) {
+                $q->where('name', 'like', '%' . $searchTerm . '%')
+                  ->orWhere('description', 'like', '%' . $searchTerm . '%')
+                  ->orWhere('category', 'like', '%' . $searchTerm . '%');
+            });
+        }
+
+        // Category filter
+        if (!empty($filters['category'])) {
+            $query->where('category', $filters['category']);
+        }
+
+        // Price range filter
+        if (!empty($filters['min_price'])) {
+            $query->where('price', '>=', $filters['min_price']);
+        }
+        if (!empty($filters['max_price'])) {
+            $query->where('price', '<=', $filters['max_price']);
+        }
+
+        // Rating filter
+        if (!empty($filters['rating'])) {
+            $query->whereHas('reviews', function($q) use ($filters) {
+                $q->approved()->where('rating', '>=', $filters['rating']);
+            });
+        }
+
+        // Stock filter
+        if (isset($filters['in_stock']) && $filters['in_stock']) {
+            $query->where('stock', '>', 0);
+        }
+
+        // Sorting
+        $sortBy = $filters['sort'] ?? 'newest';
+        switch ($sortBy) {
+            case 'price_low':
+                $query->orderBy('price', 'asc');
+                break;
+            case 'price_high':
+                $query->orderBy('price', 'desc');
+                break;
+            case 'rating':
+                $query->withAvg('reviews', 'rating')
+                      ->orderBy('reviews_avg_rating', 'desc');
+                break;
+            case 'popular':
+                $query->withCount('reviews')
+                      ->orderBy('reviews_count', 'desc');
+                break;
+            case 'name':
+                $query->orderBy('name', 'asc');
+                break;
+            case 'relevance':
+                if (!empty($filters['search'])) {
+                    // For relevance, we'll use a simple approach
+                    // In a real application, you might use full-text search or Elasticsearch
+                    $query->orderByRaw("CASE 
+                        WHEN name LIKE ? THEN 1 
+                        WHEN description LIKE ? THEN 2 
+                        ELSE 3 
+                    END", [
+                        '%' . $filters['search'] . '%',
+                        '%' . $filters['search'] . '%'
+                    ]);
+                } else {
+                    $query->orderBy('created_at', 'desc');
+                }
+                break;
+            default: // 'newest'
+                $query->orderBy('created_at', 'desc');
+                break;
+        }
+
+        $products = $query->paginate($perPage);
+
+        // Get available filters for the current result set
+        $availableFilters = $this->getAvailableFilters($filters);
+
+        return [
+            'products' => $products,
+            'available_filters' => $availableFilters,
+            'current_filters' => $filters
+        ];
+    }
+
+    /**
+     * Get available filter options based on current results
+     */
+    private function getAvailableFilters(array $currentFilters = []): array
+    {
+        $baseQuery = $this->productRepository->getActiveProductsQuery();
+
+        // Apply current filters except the one we're calculating
+        if (!empty($currentFilters['search'])) {
+            $searchTerm = trim($currentFilters['search']);
+            $baseQuery->where(function($q) use ($searchTerm) {
+                $q->where('name', 'like', '%' . $searchTerm . '%')
+                  ->orWhere('description', 'like', '%' . $searchTerm . '%')
+                  ->orWhere('category', 'like', '%' . $searchTerm . '%');
+            });
+        }
+
+        if (!empty($currentFilters['min_price'])) {
+            $baseQuery->where('price', '>=', $currentFilters['min_price']);
+        }
+        if (!empty($currentFilters['max_price'])) {
+            $baseQuery->where('price', '<=', $currentFilters['max_price']);
+        }
+
+        if (isset($currentFilters['in_stock']) && $currentFilters['in_stock']) {
+            $baseQuery->where('stock', '>', 0);
+        }
+
+        // Get categories
+        $categoriesQuery = clone $baseQuery;
+        $categories = $categoriesQuery
+            ->pluck('category')
+            ->unique()
+            ->filter()
+            ->values()
+            ->map(function($category) {
+                return [
+                    'value' => $category,
+                    'label' => $category,
+                    'count' => $this->productRepository->getActiveProducts()
+                        ->where('category', $category)
+                        ->count()
+                ];
+            });
+
+        // Get price range
+        $priceQuery = clone $baseQuery;
+        $priceStats = $priceQuery
+            ->selectRaw('MIN(price) as min_price, MAX(price) as max_price')
+            ->first();
+
+        // Get rating distribution
+        $ratingDistribution = [];
+        for ($i = 1; $i <= 5; $i++) {
+            $ratingQuery = clone $baseQuery;
+            $count = $ratingQuery
+                ->whereHas('reviews', function($q) use ($i) {
+                    $q->approved()->where('rating', '>=', $i);
+                })
+                ->count();
+            
+            if ($count > 0) {
+                $ratingDistribution[] = [
+                    'rating' => $i,
+                    'count' => $count
+                ];
+            }
+        }
+
+        return [
+            'categories' => $categories,
+            'price_range' => [
+                'min' => $priceStats->min_price ?? 0,
+                'max' => $priceStats->max_price ?? 0
+            ],
+            'rating_distribution' => $ratingDistribution,
+            'sort_options' => [
+                ['value' => 'relevance', 'label' => 'Most Relevant'],
+                ['value' => 'newest', 'label' => 'Newest First'],
+                ['value' => 'price_low', 'label' => 'Price: Low to High'],
+                ['value' => 'price_high', 'label' => 'Price: High to Low'],
+                ['value' => 'rating', 'label' => 'Highest Rated'],
+                ['value' => 'popular', 'label' => 'Most Popular'],
+                ['value' => 'name', 'label' => 'Name A-Z'],
+            ]
+        ];
+    }
+
+    /**
      * Find product by ID
      */
     public function findProductById(int $id): ?Product
@@ -281,5 +466,21 @@ class ProductService
             'featuredProducts' => $featuredProducts,
             'categories' => $categories
         ];
+    }
+
+    /**
+     * Get related products for product detail page
+     */
+    public function getRelatedProducts(Product $product, int $limit = 8)
+    {
+        return $this->productRepository
+            ->getActiveProductsQuery()
+            ->when(!empty($product->category), function ($q) use ($product) {
+                $q->where('category', $product->category);
+            })
+            ->where('id', '!=', $product->id)
+            ->latest('created_at')
+            ->take($limit)
+            ->get();
     }
 }

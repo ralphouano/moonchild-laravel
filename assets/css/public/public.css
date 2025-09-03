@@ -1,13 +1,13 @@
 /* Root Variables */
 :root {
-    --primary-color: #f4005e;  /* Hot pink - for primary actions and accents */
-    --primary-light: #beb3d5;  /* Light purple - for subtle backgrounds */
-    --primary-dark: #b70d76;   /* Dark pink - for hover states */
-    --secondary-color: #f9c900; /* Yellow - for highlights and secondary accents */
-    --purple-light: #684d9a;   /* Light purple - for secondary elements */
-    --purple-dark: #1e2144;    /* Dark purple - for text and backgrounds */
-    --navy: #282a5b;          /* Navy - for dark backgrounds and text */
-    --gray-light: #f0f0f0;    /* Light gray - for backgrounds */
+    --primary-color: #f4005e; 
+    --primary-light: #beb3d5; 
+    --primary-dark: #b70d76;  
+    --secondary-color: #f9c900; 
+    --purple-light: #684d9a;   
+    --purple-dark: #1e2144;    
+    --navy: #282a5b;          
+    --gray-light: #f0f0f0;    
     --white: #FFFFFF;
     --text-color: var(--navy);
     --text-light: var(--purple-light);
@@ -368,6 +368,31 @@ button {
     color: var(--white);
     padding: 4rem 0;
 }
+
+/* Product Reviews Section (theme-aligned) */
+.product-reviews { background-color: var(--white); }
+.product-reviews h3 { font-weight: 700; color: var(--navy); }
+.product-reviews .card { border: 1px solid var(--primary-light); box-shadow: var(--shadow-sm); }
+.product-reviews .card-title { color: var(--navy); font-weight: 600; }
+.product-reviews .form-label { color: var(--text-color); font-weight: 600; }
+.product-reviews .btn.btn-primary { background-color: var(--primary-color); border-color: var(--primary-color); }
+.product-reviews .btn.btn-primary:hover { background-color: var(--primary-dark); border-color: var(--primary-dark); }
+.product-reviews .btn.btn-outline-danger { color: var(--error); border-color: var(--error); }
+.product-reviews .btn.btn-outline-danger:hover { background-color: var(--error); color: var(--white); }
+.product-reviews .reviews-list .border { border-color: var(--primary-light) !important; }
+.product-reviews .reviews-list .fw-bold { color: var(--navy); }
+.product-reviews .reviews-list .fw-semibold { color: var(--text-color); }
+.product-reviews .rating-distribution .bg-light { background-color: var(--gray-light) !important; }
+.product-reviews .rating-distribution .bg-warning { background-color: var(--secondary-color) !important; }
+.product-reviews .alert-info { background-color: rgba(40, 42, 91, 0.08); color: var(--navy); border-color: var(--primary-light); }
+
+/* Related products harmony */
+.related-products h3 { font-weight: 700; color: var(--navy); }
+.related-product-card { border: 1px solid var(--primary-light); border-radius: 8px; overflow: hidden; background: var(--white); transition: transform .15s ease, box-shadow .15s ease; }
+.related-product-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.related-product-title a { color: var(--navy); text-decoration: none; }
+.related-product-title a:hover { color: var(--primary-dark); }
+.related-product-price { color: var(--navy); font-weight: 700; }
 
 .footer .brand-title {
     font-size: 1.2rem;

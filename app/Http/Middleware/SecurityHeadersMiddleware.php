@@ -28,7 +28,7 @@ class SecurityHeadersMiddleware
                "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com http://localhost:5174 https://localhost:5174; " .
                "font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; " .
                "img-src 'self' data: https:; " .
-               "connect-src 'self' http://localhost:5174 https://localhost:5174; " .
+               "connect-src 'self' http://localhost:5174 https://localhost:5174 https://*.trycloudflare.com; " .
                "frame-ancestors 'none';";
         
         $response->headers->set('Content-Security-Policy', $csp);

@@ -15,20 +15,28 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web([
             \Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class,
         ]);
-        
+
         // Add throttling/rate limiting middleware
         $middleware->throttleApi();
-        
+
         // Middleware aliases
         $middleware->alias([
             'admin' => \App\Http\Middleware\AdminMiddleware::class,
+            'admin.only' => \App\Http\Middleware\AdminOnlyMiddleware::class,
             'throttle' => \Illuminate\Routing\Middleware\ThrottleRequests::class,
             'security.headers' => \App\Http\Middleware\SecurityHeadersMiddleware::class,
+            'performance.monitor' => \App\Http\Middleware\PerformanceMonitoringMiddleware::class,
         ]);
-        
+
         // Apply security headers to all web routes
         $middleware->web([
             \App\Http\Middleware\SecurityHeadersMiddleware::class,
+        ]);
+
+        // Apply performance monitoring to all routes in production
+        // Note: We'll apply this middleware conditionally in the middleware itself
+        $middleware->web([
+            \App\Http\Middleware\PerformanceMonitoringMiddleware::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
@@ -38,7 +46,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 return response()->json([
                     'status' => 'error',
                     'message' => 'Validation failed',
-                    'errors' => $e->errors()
+                    'errors' => $e->errors(),
                 ], 422);
             }
         });
@@ -47,7 +55,7 @@ return Application::configure(basePath: dirname(__DIR__))
             if ($request->expectsJson()) {
                 return response()->json([
                     'status' => 'error',
-                    'message' => 'Unauthorized'
+                    'message' => 'Unauthorized',
                 ], 401);
             }
         });
@@ -56,7 +64,7 @@ return Application::configure(basePath: dirname(__DIR__))
             if ($request->expectsJson()) {
                 return response()->json([
                     'status' => 'error',
-                    'message' => 'Forbidden'
+                    'message' => 'Forbidden',
                 ], 403);
             }
         });
@@ -65,16 +73,16 @@ return Application::configure(basePath: dirname(__DIR__))
             if ($request->expectsJson()) {
                 return response()->json([
                     'status' => 'error',
-                    'message' => 'Resource not found'
+                    'message' => 'Resource not found',
                 ], 404);
             }
         });
 
         $exceptions->render(function (\Exception $e, $request) {
-            if ($request->expectsJson() && !config('app.debug')) {
+            if ($request->expectsJson() && ! config('app.debug')) {
                 return response()->json([
                     'status' => 'error',
-                    'message' => 'Internal server error'
+                    'message' => 'Internal server error',
                 ], 500);
             }
         });

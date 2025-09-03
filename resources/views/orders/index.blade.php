@@ -535,6 +535,15 @@
                                         <div class="item-category">{{ $item->product->category }}</div>
                                         <div class="item-price">₱{{ number_format($item->price, 2) }}</div>
                                         <div class="item-quantity">Quantity: {{ $item->quantity }}</div>
+
+                                        @auth
+                                            @if(in_array(strtolower($order->status), ['completed','delivered']) && !$item->product->hasUserReviewed(auth()->id()))
+                                                <a href="{{ route('products.show', $item->product) }}#reviews" class="btn-action btn-secondary mt-2">
+                                                    <i class="fas fa-star"></i>
+                                                    Leave Review
+                                                </a>
+                                            @endif
+                                        @endauth
                                     </div>
                                 </div>
                             @endforeach
@@ -577,13 +586,6 @@
                                     <i class="fas fa-times"></i>
                                     Cancel Order
                                 </button>
-                            @endif
-                            
-                            @if($order->status === 'completed')
-                                <a href="#" class="btn-action btn-secondary">
-                                    <i class="fas fa-star"></i>
-                                    Leave Review
-                                </a>
                             @endif
                         </div>
                     </div>
